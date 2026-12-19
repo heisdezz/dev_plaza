@@ -10,6 +10,7 @@ Each completed feature in **Dev Plaza** has its own document in this folder. A f
 | UI Stack & Frontend Libraries | shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck | Done | [ui-stack.md](./ui-stack.md) |
 | Authentication & Tier 0 Verification | Email/password auth, session store, protected routes, email verification, password reset, and custom phone OTP verification | Done | [auth.md](./auth.md) |
 | Developer Profile | Editable profile fields (headline, bio, skills, links, location, timezone, response time, open-to-collaborate) with a `/profile` settings page and dev-mode OTP display | Done | [developer-profile.md](./developer-profile.md) |
+| Public Developer Profile | Public `/developers/$id` page backed by a privacy-safe `public_profiles` SQL view collection | Done | [public-profile.md](./public-profile.md) |
 
 ## Adding a new feature doc
 

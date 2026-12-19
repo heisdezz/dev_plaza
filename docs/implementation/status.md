@@ -20,6 +20,7 @@ _No features are currently in progress._
 | Accounts & Profiles | Email and phone OTP verification (Tier 0 — Basic) | 2026-12-19 | [auth.md](../features/auth.md) |
 | Accounts & Profiles | Developer profile (bio, skills, links, location, timezone, response time) | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
 | Accounts & Profiles | "Open to collaborate/work" profile flag | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
+| Accounts & Profiles | Public developer / seller profile page | 2026-12-19 | [public-profile.md](../features/public-profile.md) |
 | Documentation | Base project docs (`getting-started.md`, `architecture.md`, `configuration.md`), `PRODUCT.md`, feature docs folder, and implementation tracker | 2026-12-19 | — |
 
 ---
@@ -33,7 +34,7 @@ Items below reflect MVP scope from [`PRODUCT.md`](../../PRODUCT.md) §6.1, §7�
 - [x] Email and phone OTP verification (Tier 0 — Basic)
 - [x] Developer profile (bio, skills, links, location, timezone, response time)
 - [x] "Open to collaborate/work" profile flag
-- [ ] Public developer / seller profile page
+- [x] Public developer / seller profile page
 - [ ] Single account supporting both buyer and seller modes
 
 ### Listings

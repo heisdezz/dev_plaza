@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { createFileRoute } from '@tanstack/react-router'
-import { Loader2Icon } from 'lucide-react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { ExternalLinkIcon, Loader2Icon } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -142,13 +142,25 @@ function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Developer profile
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          These details appear on your public seller profile and listings.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Developer profile
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            These details appear on your public seller profile and listings.
+          </p>
+        </div>
+        {record && (
+          <Button
+            variant="outline"
+            size="sm"
+            render={<Link to="/developers/$id" params={{ id: record.id }} />}
+          >
+            <ExternalLinkIcon />
+            View public profile
+          </Button>
+        )}
       </div>
 
       <form onSubmit={handleSubmit((values) => saveProfile.mutate(values))}>
