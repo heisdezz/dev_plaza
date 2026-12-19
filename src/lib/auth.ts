@@ -28,9 +28,12 @@ export function logout() {
   getPocketBaseClient().authStore.clear()
 }
 
-/** Only allow same-origin path redirects (prevents open redirects). */
+/** Only allow same-origin path redirects (prevents open redirects and loops). */
 export function isSafeRedirect(path: string | undefined): path is string {
   return (
-    typeof path === 'string' && path.startsWith('/') && !path.startsWith('//')
+    typeof path === 'string' &&
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !path.startsWith('/login')
   )
 }
