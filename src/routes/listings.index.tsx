@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { SearchIcon, XIcon } from 'lucide-react'
@@ -61,8 +61,18 @@ export const Route = createFileRoute('/listings/')({
 function BrowseListingsPage() {
   const search = Route.useSearch()
   const navigate = useNavigate()
+
   const [queryInput, setQueryInput] = useState(search.q ?? '')
-  const [debouncedQuery] = useDebounce(queryInput, 250)
+  const [stackInput, setStackInput] = useState(search.stack ?? '')
+  const [minPriceInput, setMinPriceInput] = useState(search.minPrice ?? '')
+  const [maxPriceInput, setMaxPriceInput] = useState(search.maxPrice ?? '')
+  const [locationInput, setLocationInput] = useState(search.location ?? '')
+
+  const [debouncedQuery] = useDebounce(queryInput, 300)
+  const [debouncedStack] = useDebounce(stackInput, 300)
+  const [debouncedMinPrice] = useDebounce(minPriceInput, 300)
+  const [debouncedMaxPrice] = useDebounce(maxPriceInput, 300)
+  const [debouncedLocation] = useDebounce(locationInput, 300)
 
   const updateSearch = (patch: Partial<ListingsSearch>) => {
     void navigate({
@@ -74,6 +84,44 @@ function BrowseListingsPage() {
       replace: true,
     })
   }
+
+  // Sync debounced text filter inputs into the URL search params
+  useEffect(() => {
+    const patch: Partial<ListingsSearch> = {}
+    const nextQ = debouncedQuery.trim() || undefined
+    const nextStack = debouncedStack.trim() || undefined
+    const nextMinPrice = debouncedMinPrice.trim() || undefined
+    const nextMaxPrice = debouncedMaxPrice.trim() || undefined
+    const nextLocation = debouncedLocation.trim() || undefined
+
+    if (nextQ !== search.q) patch.q = nextQ
+    if (nextStack !== search.stack) patch.stack = nextStack
+    if (nextMinPrice !== search.minPrice) patch.minPrice = nextMinPrice
+    if (nextMaxPrice !== search.maxPrice) patch.maxPrice = nextMaxPrice
+    if (nextLocation !== search.location) patch.location = nextLocation
+
+    if (Object.keys(patch).length > 0) {
+      updateSearch(patch)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQuery, debouncedStack, debouncedMinPrice, debouncedMaxPrice, debouncedLocation])
+
+  // Keep local inputs synced when URL changes externally (e.g. navbar links / browser back)
+  useEffect(() => {
+    setQueryInput(search.q ?? '')
+  }, [search.q])
+  useEffect(() => {
+    setStackInput(search.stack ?? '')
+  }, [search.stack])
+  useEffect(() => {
+    setMinPriceInput(search.minPrice ?? '')
+  }, [search.minPrice])
+  useEffect(() => {
+    setMaxPriceInput(search.maxPrice ?? '')
+  }, [search.maxPrice])
+  useEffect(() => {
+    setLocationInput(search.location ?? '')
+  }, [search.location])
 
   const listingsQuery = useQuery({
     queryKey: ['browse-listings'],
@@ -102,16 +150,16 @@ function BrowseListingsPage() {
     },
   })
 
-  const activeQuery = (debouncedQuery || search.q || '').trim().toLowerCase()
+  const activeQuery = debouncedQuery.trim().toLowerCase()
 
   const filtered = useMemo(() => {
     if (!listingsQuery.data) return { sponsored: [], organic: [] }
     const { items, sellers } = listingsQuery.data
-    const minPrice = search.minPrice ? Number(search.minPrice) : undefined
-    const maxPrice = search.maxPrice ? Number(search.maxPrice) : undefined
+    const minPrice = debouncedMinPrice.trim() ? Number(debouncedMinPrice) : undefined
+    const maxPrice = debouncedMaxPrice.trim() ? Number(debouncedMaxPrice) : undefined
     const minTier = search.minTier ? Number(search.minTier) : 0
-    const stackFilter = (search.stack ?? '').trim().toLowerCase()
-    const locFilter = (search.location ?? '').trim().toLowerCase()
+    const stackFilter = debouncedStack.trim().toLowerCase()
+    const locFilter = debouncedLocation.trim().toLowerCase()
 
     const matches = items.filter((item) => {
       if (search.type && search.type !== 'all' && item.type !== search.type) return false
@@ -169,12 +217,30 @@ function BrowseListingsPage() {
     const sponsoredIds = new Set(sponsored.map((s) => s.id))
     const organic = matches.filter((m) => !sponsoredIds.has(m.id))
     return { sponsored, organic }
-  }, [listingsQuery.data, search, activeQuery])
+  }, [
+    listingsQuery.data,
+    search.type,
+    search.category,
+    search.saleModel,
+    search.contactOnly,
+    search.badge,
+    search.minTier,
+    search.sort,
+    activeQuery,
+    debouncedStack,
+    debouncedMinPrice,
+    debouncedMaxPrice,
+    debouncedLocation,
+  ])
 
   const totalCount = filtered.sponsored.length + filtered.organic.length
 
   const clearFilters = () => {
     setQueryInput('')
+    setStackInput('')
+    setMinPriceInput('')
+    setMaxPriceInput('')
+    setLocationInput('')
     void navigate({ to: '/listings', search: {} })
   }
 
@@ -183,30 +249,53 @@ function BrowseListingsPage() {
       <PublicNavbar />
 
       <main className="container mx-auto flex-1 px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Browse marketplace</h1>
-            <p className="text-sm text-muted-foreground">
-              {listingsQuery.isPending
-                ? 'Loading listings...'
-                : `${totalCount} ${totalCount === 1 ? 'listing' : 'listings'} found`}
-            </p>
+        <div className="mb-6 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight">Browse marketplace</h1>
+              <p className="text-sm text-muted-foreground">
+                {listingsQuery.isPending
+                  ? 'Loading listings...'
+                  : `${totalCount} ${totalCount === 1 ? 'listing' : 'listings'} found`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Select
+                value={search.sort || 'relevance'}
+                onValueChange={(value) => updateSearch({ sort: value ?? 'relevance' })}
+              >
+                <SelectTrigger className="w-44">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="relevance">Relevance</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="price_asc">Price: Low to high</SelectItem>
+                  <SelectItem value="price_desc">Price: High to low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Select
-              value={search.sort || 'relevance'}
-              onValueChange={(value) => updateSearch({ sort: value ?? 'relevance' })}
-            >
-              <SelectTrigger className="w-44">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="relevance">Relevance</SelectItem>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="price_asc">Price: Low to high</SelectItem>
-                <SelectItem value="price_desc">Price: High to low</SelectItem>
-              </SelectContent>
-            </Select>
+
+          {/* Search bar outside the filter sidebar */}
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="Search codebases, apps, tech stack, or tags..."
+              className="h-11 pr-10 pl-10 text-sm"
+            />
+            {queryInput && (
+              <button
+                type="button"
+                onClick={() => setQueryInput('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+              >
+                <XIcon className="size-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -218,22 +307,6 @@ function BrowseListingsPage() {
               <Button variant="ghost" size="xs" onClick={clearFilters}>
                 <XIcon /> Reset
               </Button>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs">Keyword</Label>
-              <div className="relative">
-                <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={queryInput}
-                  onChange={(e) => {
-                    setQueryInput(e.target.value)
-                    updateSearch({ q: e.target.value || undefined })
-                  }}
-                  placeholder="Title, stack, tag..."
-                  className="pl-8"
-                />
-              </div>
             </div>
 
             <div className="space-y-1.5">
@@ -270,8 +343,8 @@ function BrowseListingsPage() {
             <div className="space-y-1.5">
               <Label className="text-xs">Tech stack</Label>
               <Input
-                value={search.stack ?? ''}
-                onChange={(e) => updateSearch({ stack: e.target.value || undefined })}
+                value={stackInput}
+                onChange={(e) => setStackInput(e.target.value)}
                 placeholder="React, Go, Flutter..."
               />
             </div>
@@ -329,14 +402,14 @@ function BrowseListingsPage() {
                 <Input
                   type="number"
                   placeholder="Min"
-                  value={search.minPrice ?? ''}
-                  onChange={(e) => updateSearch({ minPrice: e.target.value || undefined })}
+                  value={minPriceInput}
+                  onChange={(e) => setMinPriceInput(e.target.value)}
                 />
                 <Input
                   type="number"
                   placeholder="Max"
-                  value={search.maxPrice ?? ''}
-                  onChange={(e) => updateSearch({ maxPrice: e.target.value || undefined })}
+                  value={maxPriceInput}
+                  onChange={(e) => setMaxPriceInput(e.target.value)}
                 />
               </div>
             </div>
@@ -355,8 +428,8 @@ function BrowseListingsPage() {
             <div className="space-y-1.5">
               <Label className="text-xs">Location / timezone</Label>
               <Input
-                value={search.location ?? ''}
-                onChange={(e) => updateSearch({ location: e.target.value || undefined })}
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
                 placeholder="Lagos, London, UTC..."
               />
             </div>
