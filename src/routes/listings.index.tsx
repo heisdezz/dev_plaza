@@ -58,6 +58,39 @@ export const Route = createFileRoute('/listings/')({
   component: BrowseListingsPage,
 })
 
+const SORT_LABELS: Record<string, string> = {
+  relevance: 'Relevance',
+  newest: 'Newest',
+  price_asc: 'Price: Low to high',
+  price_desc: 'Price: High to low',
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  all: 'All types',
+  codebase: 'Codebase',
+  app: 'App / micro-SaaS',
+}
+
+const SALE_MODEL_LABELS: Record<string, string> = {
+  all: 'Any sale model',
+  'multi-buyer-licence': 'Multi-buyer licence',
+  exclusive: 'Exclusive / full transfer',
+  contact: 'Contact seller',
+}
+
+const TIER_LABELS: Record<string, string> = {
+  '0': 'Any tier',
+  '1': 'Verified Developer (Tier 1+)',
+  '2': 'Verified Business (Tier 2)',
+}
+
+const BADGE_FILTER_LABELS: Record<string, string> = {
+  all: 'Any badge',
+  ownership: 'Ownership checked',
+  build: 'Build checked',
+  demo: 'Demo checked',
+}
+
 function BrowseListingsPage() {
   const search = Route.useSearch()
   const navigate = useNavigate()
@@ -265,7 +298,7 @@ function BrowseListingsPage() {
                 onValueChange={(value) => updateSearch({ sort: value ?? 'relevance' })}
               >
                 <SelectTrigger className="w-44">
-                  <SelectValue placeholder="Sort by" />
+                  <SelectValue>{SORT_LABELS[search.sort || 'relevance'] ?? 'Relevance'}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="relevance">Relevance</SelectItem>
@@ -315,7 +348,9 @@ function BrowseListingsPage() {
                 value={search.type || 'all'}
                 onValueChange={(v) => updateSearch({ type: v === 'all' ? undefined : (v ?? undefined) })}
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{TYPE_LABELS[search.type || 'all'] ?? 'All types'}</SelectValue>
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
                   <SelectItem value="codebase">Codebase</SelectItem>
@@ -330,7 +365,13 @@ function BrowseListingsPage() {
                 value={search.category || 'all'}
                 onValueChange={(v) => updateSearch({ category: v === 'all' ? undefined : (v ?? undefined) })}
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue>
+                    {!search.category || search.category === 'all'
+                      ? 'All categories'
+                      : (LISTING_CATEGORIES.find((c) => c.value === search.category)?.label ?? search.category)}
+                  </SelectValue>
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All categories</SelectItem>
                   {LISTING_CATEGORIES.map((c) => (
@@ -355,7 +396,9 @@ function BrowseListingsPage() {
                 value={search.saleModel || 'all'}
                 onValueChange={(v) => updateSearch({ saleModel: v === 'all' ? undefined : (v ?? undefined) })}
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{SALE_MODEL_LABELS[search.saleModel || 'all'] ?? 'Any sale model'}</SelectValue>
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Any sale model</SelectItem>
                   <SelectItem value="multi-buyer-licence">Multi-buyer licence</SelectItem>
@@ -371,7 +414,9 @@ function BrowseListingsPage() {
                 value={search.minTier || '0'}
                 onValueChange={(v) => updateSearch({ minTier: v === '0' ? undefined : (v ?? undefined) })}
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{TIER_LABELS[search.minTier || '0'] ?? 'Any tier'}</SelectValue>
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">Any tier</SelectItem>
                   <SelectItem value="1">Verified Developer (Tier 1+)</SelectItem>
@@ -386,7 +431,9 @@ function BrowseListingsPage() {
                 value={search.badge || 'all'}
                 onValueChange={(v) => updateSearch({ badge: v === 'all' ? undefined : (v ?? undefined) })}
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue>{BADGE_FILTER_LABELS[search.badge || 'all'] ?? 'Any badge'}</SelectValue>
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Any badge</SelectItem>
                   <SelectItem value="ownership">Ownership checked</SelectItem>
