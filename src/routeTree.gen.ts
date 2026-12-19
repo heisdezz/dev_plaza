@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
@@ -19,10 +22,20 @@ import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth.verify-email'
 import { Route as DevelopersIdRouteImport } from './routes/developers.$id'
+import { Route as ListingsIndexRouteImport } from './routes/listings.index'
+import { Route as ListingsIdRouteImport } from './routes/listings.$id'
+import { Route as PoliciesAcceptableUseRouteImport } from './routes/policies.acceptable-use'
+import { Route as PoliciesOwnershipRouteImport } from './routes/policies.ownership'
+import { Route as PoliciesPaymentDisclaimerRouteImport } from './routes/policies.payment-disclaimer'
+import { Route as PoliciesTakedownRouteImport } from './routes/policies.takedown'
 import { Route as AppDashboardIndexRouteImport } from './routes/_app.dashboard.index'
 import { Route as AppDashboardAccountRouteImport } from './routes/_app.dashboard.account'
+import { Route as AppDashboardBillingRouteImport } from './routes/_app.dashboard.billing'
+import { Route as AppDashboardMessagesRouteImport } from './routes/_app.dashboard.messages'
 import { Route as AppDashboardNewRouteImport } from './routes/_app.dashboard.new'
+import { Route as AppDashboardNotificationsRouteImport } from './routes/_app.dashboard.notifications'
 import { Route as AppDashboardProfileRouteImport } from './routes/_app.dashboard.profile'
+import { Route as AppDashboardVerificationRouteImport } from './routes/_app.dashboard.verification'
 import { Route as AppDashboardIdEditRouteImport } from './routes/_app.dashboard.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,6 +50,21 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
@@ -73,6 +101,37 @@ const DevelopersIdRoute = DevelopersIdRouteImport.update({
   path: '/developers/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListingsIndexRoute = ListingsIndexRouteImport.update({
+  id: '/listings/',
+  path: '/listings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListingsIdRoute = ListingsIdRouteImport.update({
+  id: '/listings/$id',
+  path: '/listings/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesAcceptableUseRoute = PoliciesAcceptableUseRouteImport.update({
+  id: '/policies/acceptable-use',
+  path: '/policies/acceptable-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesOwnershipRoute = PoliciesOwnershipRouteImport.update({
+  id: '/policies/ownership',
+  path: '/policies/ownership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesPaymentDisclaimerRoute =
+  PoliciesPaymentDisclaimerRouteImport.update({
+    id: '/policies/payment-disclaimer',
+    path: '/policies/payment-disclaimer',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PoliciesTakedownRoute = PoliciesTakedownRouteImport.update({
+  id: '/policies/takedown',
+  path: '/policies/takedown',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppDashboardIndexRoute = AppDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -83,16 +142,38 @@ const AppDashboardAccountRoute = AppDashboardAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AppDashboardRoute,
 } as any)
+const AppDashboardBillingRoute = AppDashboardBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => AppDashboardRoute,
+} as any)
+const AppDashboardMessagesRoute = AppDashboardMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => AppDashboardRoute,
+} as any)
 const AppDashboardNewRoute = AppDashboardNewRouteImport.update({
   id: '/new',
   path: '/new',
   getParentRoute: () => AppDashboardRoute,
 } as any)
+const AppDashboardNotificationsRoute =
+  AppDashboardNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AppDashboardRoute,
+  } as any)
 const AppDashboardProfileRoute = AppDashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => AppDashboardRoute,
 } as any)
+const AppDashboardVerificationRoute =
+  AppDashboardVerificationRouteImport.update({
+    id: '/verification',
+    path: '/verification',
+    getParentRoute: () => AppDashboardRoute,
+  } as any)
 const AppDashboardIdEditRoute = AppDashboardIdEditRouteImport.update({
   id: '/$id/edit',
   path: '/$id/edit',
@@ -101,6 +182,9 @@ const AppDashboardIdEditRoute = AppDashboardIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AppAdminRoute
   '/dashboard': typeof AppDashboardRouteWithChildren
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -108,23 +192,46 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/listings/$id': typeof ListingsIdRoute
+  '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
+  '/policies/ownership': typeof PoliciesOwnershipRoute
+  '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
+  '/policies/takedown': typeof PoliciesTakedownRoute
+  '/listings/': typeof ListingsIndexRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
+  '/dashboard/billing': typeof AppDashboardBillingRoute
+  '/dashboard/messages': typeof AppDashboardMessagesRoute
   '/dashboard/new': typeof AppDashboardNewRoute
+  '/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/dashboard/profile': typeof AppDashboardProfileRoute
+  '/dashboard/verification': typeof AppDashboardVerificationRoute
   '/dashboard/': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AppAdminRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/listings/$id': typeof ListingsIdRoute
+  '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
+  '/policies/ownership': typeof PoliciesOwnershipRoute
+  '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
+  '/policies/takedown': typeof PoliciesTakedownRoute
+  '/listings': typeof ListingsIndexRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
+  '/dashboard/billing': typeof AppDashboardBillingRoute
+  '/dashboard/messages': typeof AppDashboardMessagesRoute
   '/dashboard/new': typeof AppDashboardNewRoute
+  '/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/dashboard/profile': typeof AppDashboardProfileRoute
+  '/dashboard/verification': typeof AppDashboardVerificationRoute
   '/dashboard': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
@@ -133,6 +240,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/_app/admin': typeof AppAdminRoute
   '/_app/dashboard': typeof AppDashboardRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -140,9 +250,19 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/listings/$id': typeof ListingsIdRoute
+  '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
+  '/policies/ownership': typeof PoliciesOwnershipRoute
+  '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
+  '/policies/takedown': typeof PoliciesTakedownRoute
+  '/listings/': typeof ListingsIndexRoute
   '/_app/dashboard/account': typeof AppDashboardAccountRoute
+  '/_app/dashboard/billing': typeof AppDashboardBillingRoute
+  '/_app/dashboard/messages': typeof AppDashboardMessagesRoute
   '/_app/dashboard/new': typeof AppDashboardNewRoute
+  '/_app/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/_app/dashboard/profile': typeof AppDashboardProfileRoute
+  '/_app/dashboard/verification': typeof AppDashboardVerificationRoute
   '/_app/dashboard/': typeof AppDashboardIndexRoute
   '/_app/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
@@ -150,6 +270,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/privacy'
+    | '/terms'
+    | '/admin'
     | '/dashboard'
     | '/forgot-password'
     | '/login'
@@ -157,23 +280,46 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/developers/$id'
+    | '/listings/$id'
+    | '/policies/acceptable-use'
+    | '/policies/ownership'
+    | '/policies/payment-disclaimer'
+    | '/policies/takedown'
+    | '/listings/'
     | '/dashboard/account'
+    | '/dashboard/billing'
+    | '/dashboard/messages'
     | '/dashboard/new'
+    | '/dashboard/notifications'
     | '/dashboard/profile'
+    | '/dashboard/verification'
     | '/dashboard/'
     | '/dashboard/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/privacy'
+    | '/terms'
+    | '/admin'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/reset-password'
     | '/verify-email'
     | '/developers/$id'
+    | '/listings/$id'
+    | '/policies/acceptable-use'
+    | '/policies/ownership'
+    | '/policies/payment-disclaimer'
+    | '/policies/takedown'
+    | '/listings'
     | '/dashboard/account'
+    | '/dashboard/billing'
+    | '/dashboard/messages'
     | '/dashboard/new'
+    | '/dashboard/notifications'
     | '/dashboard/profile'
+    | '/dashboard/verification'
     | '/dashboard'
     | '/dashboard/$id/edit'
   id:
@@ -181,6 +327,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_auth'
+    | '/privacy'
+    | '/terms'
+    | '/_app/admin'
     | '/_app/dashboard'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -188,9 +337,19 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/verify-email'
     | '/developers/$id'
+    | '/listings/$id'
+    | '/policies/acceptable-use'
+    | '/policies/ownership'
+    | '/policies/payment-disclaimer'
+    | '/policies/takedown'
+    | '/listings/'
     | '/_app/dashboard/account'
+    | '/_app/dashboard/billing'
+    | '/_app/dashboard/messages'
     | '/_app/dashboard/new'
+    | '/_app/dashboard/notifications'
     | '/_app/dashboard/profile'
+    | '/_app/dashboard/verification'
     | '/_app/dashboard/'
     | '/_app/dashboard/$id/edit'
   fileRoutesById: FileRoutesById
@@ -199,7 +358,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   DevelopersIdRoute: typeof DevelopersIdRoute
+  ListingsIdRoute: typeof ListingsIdRoute
+  PoliciesAcceptableUseRoute: typeof PoliciesAcceptableUseRoute
+  PoliciesOwnershipRoute: typeof PoliciesOwnershipRoute
+  PoliciesPaymentDisclaimerRoute: typeof PoliciesPaymentDisclaimerRoute
+  PoliciesTakedownRoute: typeof PoliciesTakedownRoute
+  ListingsIndexRoute: typeof ListingsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,6 +391,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/dashboard': {
       id: '/_app/dashboard'
@@ -274,6 +462,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevelopersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listings/': {
+      id: '/listings/'
+      path: '/listings'
+      fullPath: '/listings/'
+      preLoaderRoute: typeof ListingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listings/$id': {
+      id: '/listings/$id'
+      path: '/listings/$id'
+      fullPath: '/listings/$id'
+      preLoaderRoute: typeof ListingsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies/acceptable-use': {
+      id: '/policies/acceptable-use'
+      path: '/policies/acceptable-use'
+      fullPath: '/policies/acceptable-use'
+      preLoaderRoute: typeof PoliciesAcceptableUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies/ownership': {
+      id: '/policies/ownership'
+      path: '/policies/ownership'
+      fullPath: '/policies/ownership'
+      preLoaderRoute: typeof PoliciesOwnershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies/payment-disclaimer': {
+      id: '/policies/payment-disclaimer'
+      path: '/policies/payment-disclaimer'
+      fullPath: '/policies/payment-disclaimer'
+      preLoaderRoute: typeof PoliciesPaymentDisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies/takedown': {
+      id: '/policies/takedown'
+      path: '/policies/takedown'
+      fullPath: '/policies/takedown'
+      preLoaderRoute: typeof PoliciesTakedownRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/dashboard/': {
       id: '/_app/dashboard/'
       path: '/'
@@ -288,6 +518,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardAccountRouteImport
       parentRoute: typeof AppDashboardRoute
     }
+    '/_app/dashboard/billing': {
+      id: '/_app/dashboard/billing'
+      path: '/billing'
+      fullPath: '/dashboard/billing'
+      preLoaderRoute: typeof AppDashboardBillingRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
+    '/_app/dashboard/messages': {
+      id: '/_app/dashboard/messages'
+      path: '/messages'
+      fullPath: '/dashboard/messages'
+      preLoaderRoute: typeof AppDashboardMessagesRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
     '/_app/dashboard/new': {
       id: '/_app/dashboard/new'
       path: '/new'
@@ -295,11 +539,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardNewRouteImport
       parentRoute: typeof AppDashboardRoute
     }
+    '/_app/dashboard/notifications': {
+      id: '/_app/dashboard/notifications'
+      path: '/notifications'
+      fullPath: '/dashboard/notifications'
+      preLoaderRoute: typeof AppDashboardNotificationsRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
     '/_app/dashboard/profile': {
       id: '/_app/dashboard/profile'
       path: '/profile'
       fullPath: '/dashboard/profile'
       preLoaderRoute: typeof AppDashboardProfileRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
+    '/_app/dashboard/verification': {
+      id: '/_app/dashboard/verification'
+      path: '/verification'
+      fullPath: '/dashboard/verification'
+      preLoaderRoute: typeof AppDashboardVerificationRouteImport
       parentRoute: typeof AppDashboardRoute
     }
     '/_app/dashboard/$id/edit': {
@@ -314,16 +572,24 @@ declare module '@tanstack/react-router' {
 
 interface AppDashboardRouteChildren {
   AppDashboardAccountRoute: typeof AppDashboardAccountRoute
+  AppDashboardBillingRoute: typeof AppDashboardBillingRoute
+  AppDashboardMessagesRoute: typeof AppDashboardMessagesRoute
   AppDashboardNewRoute: typeof AppDashboardNewRoute
+  AppDashboardNotificationsRoute: typeof AppDashboardNotificationsRoute
   AppDashboardProfileRoute: typeof AppDashboardProfileRoute
+  AppDashboardVerificationRoute: typeof AppDashboardVerificationRoute
   AppDashboardIndexRoute: typeof AppDashboardIndexRoute
   AppDashboardIdEditRoute: typeof AppDashboardIdEditRoute
 }
 
 const AppDashboardRouteChildren: AppDashboardRouteChildren = {
   AppDashboardAccountRoute: AppDashboardAccountRoute,
+  AppDashboardBillingRoute: AppDashboardBillingRoute,
+  AppDashboardMessagesRoute: AppDashboardMessagesRoute,
   AppDashboardNewRoute: AppDashboardNewRoute,
+  AppDashboardNotificationsRoute: AppDashboardNotificationsRoute,
   AppDashboardProfileRoute: AppDashboardProfileRoute,
+  AppDashboardVerificationRoute: AppDashboardVerificationRoute,
   AppDashboardIndexRoute: AppDashboardIndexRoute,
   AppDashboardIdEditRoute: AppDashboardIdEditRoute,
 }
@@ -333,10 +599,12 @@ const AppDashboardRouteWithChildren = AppDashboardRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
   AppDashboardRoute: typeof AppDashboardRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
   AppDashboardRoute: AppDashboardRouteWithChildren,
 }
 
@@ -364,7 +632,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   DevelopersIdRoute: DevelopersIdRoute,
+  ListingsIdRoute: ListingsIdRoute,
+  PoliciesAcceptableUseRoute: PoliciesAcceptableUseRoute,
+  PoliciesOwnershipRoute: PoliciesOwnershipRoute,
+  PoliciesPaymentDisclaimerRoute: PoliciesPaymentDisclaimerRoute,
+  PoliciesTakedownRoute: PoliciesTakedownRoute,
+  ListingsIndexRoute: ListingsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

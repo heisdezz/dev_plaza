@@ -5,11 +5,15 @@ import {
   ClockIcon,
   GlobeIcon,
   MapPinIcon,
-  MessageSquareIcon,
 } from 'lucide-react'
 import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6'
 import { format } from 'date-fns'
 import type { RecordModel } from 'pocketbase'
+import { PublicFooter, PublicNavbar } from '@/components/layout/public-shell'
+import { ListingCard } from '@/components/listings/listing-card'
+import { MessageDialog } from '@/components/messages/message-dialog'
+import { VerificationTierBadge } from '@/components/trust/badges'
+import { ReportDialog } from '@/components/trust/report-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,7 +26,6 @@ import {
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { appConfig } from '@/config/app'
 import { getPocketBaseClient } from '@/lib/pocketbase'
 
 export const Route = createFileRoute('/developers/$id')({
@@ -60,51 +63,68 @@ function getInitials(name: string, fallback: string): string {
 function PublicProfilePage() {
   const { id } = Route.useParams()
 
-  const { data, isPending, isError } = useQuery({
+  const profileQuery = useQuery({
     queryKey: ['public-profile', id],
-    queryFn: () => getPocketBaseClient().collection('public_profiles').getOne(id),
+    queryFn: async () => {
+      const pb = getPocketBaseClient()
+      const [profile, listings] = await Promise.all([
+        pb.collection('public_profiles').getOne(id),
+        pb.collection('listings').getFullList({
+          filter: `seller = "${id}" && status = "active"`,
+          sort: '-created',
+        }),
+      ])
+      return { profile, listings }
+    },
   })
 
   return (
-    <main className="container mx-auto min-h-svh px-6 py-10">
-      <Link to="/" className="text-sm font-semibold tracking-tight">
-        {appConfig.name}
-      </Link>
+    <div className="flex min-h-svh flex-col">
+      <PublicNavbar />
+      <main className="container mx-auto flex-1 px-6 py-10">
+        <div className="mx-auto max-w-4xl">
+          {profileQuery.isPending && (
+            <div className="space-y-4">
+              <Skeleton className="h-10 w-64" />
+              <Skeleton className="h-40 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          )}
 
-      <div className="mx-auto mt-10 max-w-3xl">
-        {isPending && <ProfileSkeleton />}
+          {profileQuery.isError && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Developer not found</CardTitle>
+                <CardDescription>
+                  This profile does not exist or is no longer available.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button render={<Link to="/" />}>Back to home</Button>
+              </CardContent>
+            </Card>
+          )}
 
-        {isError && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Developer not found</CardTitle>
-              <CardDescription>
-                This profile does not exist or is no longer available.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button render={<Link to="/" />}>Back to home</Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {data && <ProfileDetail record={data} />}
-      </div>
-    </main>
-  )
-}
-
-function ProfileSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-24 w-full" />
+          {profileQuery.data && (
+            <ProfileDetail
+              record={profileQuery.data.profile}
+              listings={profileQuery.data.listings}
+            />
+          )}
+        </div>
+      </main>
+      <PublicFooter />
     </div>
   )
 }
 
-function ProfileDetail({ record }: { record: RecordModel }) {
+function ProfileDetail({
+  record,
+  listings,
+}: {
+  record: RecordModel
+  listings: RecordModel[]
+}) {
   const name = asString(record.name)
   const headline = asString(record.headline)
   const bio = asString(record.bio)
@@ -115,6 +135,8 @@ function ProfileDetail({ record }: { record: RecordModel }) {
   const links = asRecord(record.links)
   const avatar = asString(record.avatar)
   const openToCollaborate = Boolean(record.openToCollaborate)
+  const verificationTier =
+    typeof record.verificationTier === 'number' ? record.verificationTier : 0
   const created = asString(record.created)
 
   const avatarUrl = avatar
@@ -127,16 +149,15 @@ function ProfileDetail({ record }: { record: RecordModel }) {
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
-              <Avatar className="size-14">
+              <Avatar className="size-16">
                 {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-                <AvatarFallback>
-                  {getInitials(name, record.id)}
-                </AvatarFallback>
+                <AvatarFallback>{getInitials(name, record.id)}</AvatarFallback>
               </Avatar>
               <div>
-                <CardTitle className="text-2xl">
-                  {name || 'Developer'}
-                </CardTitle>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle className="text-2xl">{name || 'Developer'}</CardTitle>
+                  <VerificationTierBadge tier={verificationTier} size="sm" />
+                </div>
                 {headline && (
                   <CardDescription className="mt-1">{headline}</CardDescription>
                 )}
@@ -178,11 +199,28 @@ function ProfileDetail({ record }: { record: RecordModel }) {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-2">
-            <Button disabled title="Messaging is coming soon">
-              <MessageSquareIcon />
-              Message
-            </Button>
+          {/* Reputation summary */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Active listings</p>
+              <p className="mt-1 text-lg font-semibold tabular-nums">{listings.length}</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Typical response</p>
+              <p className="mt-1 text-sm font-medium">{responseTime || 'Not specified'}</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Verification tier</p>
+              <p className="mt-1 text-sm font-medium">Tier {verificationTier}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <MessageDialog
+              recipientId={record.id}
+              recipientName={name || 'Developer'}
+              buttonLabel="Message"
+            />
             {[
               { key: 'github', label: 'GitHub', icon: <FaGithub /> },
               { key: 'website', label: 'Website', icon: <GlobeIcon /> },
@@ -202,31 +240,53 @@ function ProfileDetail({ record }: { record: RecordModel }) {
                 </Button>
               )
             })}
+            <ReportDialog
+              targetType="user"
+              targetId={record.id}
+              targetLabel={name || record.id}
+              triggerLabel="Report"
+            />
           </div>
         </CardContent>
       </Card>
 
       {skills.length > 0 && (
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Skills</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle className="text-base">Skills</CardTitle></CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {skills.map((skill) => (
-                <Badge key={skill} variant="secondary">
-                  {skill}
-                </Badge>
+                <Badge key={skill} variant="secondary">{skill}</Badge>
               ))}
             </div>
           </CardContent>
         </Card>
       )}
 
+      {listings.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Active listings</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {listings.map((listing) => (
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                seller={{
+                  id: record.id,
+                  name: name || 'Developer',
+                  verificationTier,
+                  location,
+                  timezone,
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <Separator />
       <p className="text-xs text-muted-foreground">
-        Dev Plaza does not process payments between buyers and sellers.
-        Verify details and ownership before paying anyone off-platform.
+        Dev Plaza does not process payments between buyers and sellers. Verify details and ownership before paying anyone off-platform.
       </p>
     </div>
   )

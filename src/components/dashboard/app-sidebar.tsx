@@ -1,8 +1,14 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
+  BellIcon,
+  CreditCardIcon,
   LayoutDashboardIcon,
+  MessageSquareIcon,
   PlusIcon,
   SettingsIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  StoreIcon,
   UserIcon,
 } from 'lucide-react'
 import {
@@ -18,26 +24,51 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { appConfig } from '@/config/app'
-
-const NAV_GROUPS = [
-  {
-    label: 'Seller',
-    items: [
-      { title: 'My listings', to: '/dashboard', icon: LayoutDashboardIcon, exact: true },
-      { title: 'New listing', to: '/dashboard/new', icon: PlusIcon, exact: false },
-    ],
-  },
-  {
-    label: 'Settings',
-    items: [
-      { title: 'Developer profile', to: '/dashboard/profile', icon: UserIcon, exact: false },
-      { title: 'Account', to: '/dashboard/account', icon: SettingsIcon, exact: false },
-    ],
-  },
-] as const
+import { useAuthStore } from '@/stores/auth-store'
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const role = useAuthStore((state) => state.record?.role)
+
+  const navGroups = [
+    {
+      label: 'Marketplace',
+      items: [
+        { title: 'Browse listings', to: '/listings', icon: StoreIcon, exact: false },
+      ],
+    },
+    {
+      label: 'Seller',
+      items: [
+        { title: 'My listings', to: '/dashboard', icon: LayoutDashboardIcon, exact: true },
+        { title: 'New listing', to: '/dashboard/new', icon: PlusIcon, exact: false },
+        { title: 'Messages', to: '/dashboard/messages', icon: MessageSquareIcon, exact: false },
+        { title: 'Notifications', to: '/dashboard/notifications', icon: BellIcon, exact: false },
+      ],
+    },
+    {
+      label: 'Trust & Billing',
+      items: [
+        { title: 'Verification', to: '/dashboard/verification', icon: ShieldCheckIcon, exact: false },
+        { title: 'Plans & billing', to: '/dashboard/billing', icon: CreditCardIcon, exact: false },
+      ],
+    },
+    {
+      label: 'Settings',
+      items: [
+        { title: 'Developer profile', to: '/dashboard/profile', icon: UserIcon, exact: false },
+        { title: 'Account', to: '/dashboard/account', icon: SettingsIcon, exact: false },
+      ],
+    },
+    ...(role === 'admin'
+      ? [
+          {
+            label: 'Moderation',
+            items: [{ title: 'Admin console', to: '/admin', icon: ShieldIcon, exact: false }],
+          },
+        ]
+      : []),
+  ]
 
   const isActive = (to: string, exact: boolean) =>
     exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
@@ -54,7 +85,7 @@ export function AppSidebar() {
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{appConfig.name}</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  Seller dashboard
+                  Buyer &amp; seller hub
                 </span>
               </div>
             </SidebarMenuButton>
@@ -62,7 +93,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {NAV_GROUPS.map((group) => (
+        {navGroups.map((group) => (
           <SidebarGroup key={group.label}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>

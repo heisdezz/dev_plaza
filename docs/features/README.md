@@ -12,6 +12,11 @@ Each completed feature in **Dev Plaza** has its own document in this folder. A f
 | Developer Profile | Editable profile fields (headline, bio, skills, links, location, timezone, response time, open-to-collaborate) with a `/dashboard/profile` settings page and dev-mode OTP display | Done | [developer-profile.md](./developer-profile.md) |
 | Public Developer Profile | Public `/developers/$id` page backed by a privacy-safe `public_profiles` SQL view collection | Done | [public-profile.md](./public-profile.md) |
 | Listing Management (Seller) | `listings` collection, seller dashboard, and create/edit forms with status actions | Done | [listing-management.md](./listing-management.md) |
+| Marketplace Discovery & Search | Public home, `/listings` search/filters/sort with capped sponsored slots, `/listings/$id` detail, view/outbound tracking, and safety interstitial | Done | [discovery-and-search.md](./discovery-and-search.md) |
+| Messaging & Notifications | In-app threads & messages (rate-limited, block/report) plus notification center | Done | [messaging-and-notifications.md](./messaging-and-notifications.md) |
+| Verification Tiers, Badges & Reporting | Basic/Tier 1/Tier 2 verification, listing check badges, reputation summary, and report/takedown dialog | Done | [verification-and-trust.md](./verification-and-trust.md) |
+| Monetization, Boosts & Seller Analytics | Free/Pro/Studio plans, verification gating, boosts, renewal/expiry, 7-day grace period, and dashboard KPIs | Done | [monetization-and-billing.md](./monetization-and-billing.md) |
+| Admin Console & Policy Pages | Role-gated `/admin` queues & analytics, all 6 policy/legal pages, and idempotent dev seed data | Done | [admin-and-policies.md](./admin-and-policies.md) |
 
 ## Adding a new feature doc
 
