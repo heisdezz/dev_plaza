@@ -35,7 +35,7 @@ Email/password authentication with PocketBase's built-in auth collection, plus e
 - **Login:** `authWithPassword`; redirects back to `?redirect=` when it is a same-origin path.
 - **Email verification:** `/verify-email?token=` calls `confirmVerification()` once and reports success/failure.
 - **Password reset:** `/forgot-password` calls `requestPasswordReset()`; `/reset-password?token=` calls `confirmPasswordReset()`.
-- **`POST /api/dev-plaza/phone/request-otp`** `{ phone }` → `{ otpId, phone (masked), expiresIn, resendWait }`. Codes are 6 digits, valid for 10 minutes, bcrypt-hashed, max 5 per hour per phone, 60-second resend cooldown.
+- **`POST /api/dev-plaza/phone/request-otp`** `{ phone }` → `{ otpId, phone (masked), expiresIn, resendWait, devCode? }`. Codes are 6 digits, valid for 10 minutes, bcrypt-hashed, max 5 per hour per phone, 60-second resend cooldown. `devCode` is only returned in development (console SMS sender or `OTP_DEV_MODE=true`).
 - **`POST /api/dev-plaza/phone/verify-otp`** `{ otpId, code }` → `{ verified, phone, phoneVerified }`. Max 5 attempts. When the caller is authenticated, the phone is saved to the account and `phoneVerified` is set to `true`.
 - **Tier 0** is reached when the account has a verified email and a verified phone.
 

@@ -63,7 +63,7 @@ func main() {
 		})
 
 		// Phone OTP verification (Tier 0).
-		api.RegisterPhoneRoutes(se, app, smsSender)
+		api.RegisterPhoneRoutes(se, app, smsSender, otpDevMode())
 
 		// Serve static files from ./pb_public (if present).
 		se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), false))
@@ -75,4 +75,15 @@ func main() {
 	if err := app.Start(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// otpDevMode reports whether OTP codes should be returned to the client for
+// development. It defaults to on while the console SMS sender is in use and
+// can be forced with OTP_DEV_MODE.
+func otpDevMode() bool {
+	if value := os.Getenv("OTP_DEV_MODE"); value != "" {
+		return value == "true"
+	}
+	provider := os.Getenv("SMS_PROVIDER")
+	return provider == "" || provider == "console"
 }

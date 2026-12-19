@@ -33,6 +33,8 @@ interface RequestOtpResponse {
   phone: string
   expiresIn: number
   resendWait: number
+  /** Present only in development when no SMS provider is configured. */
+  devCode?: string
 }
 
 interface VerifyOtpResponse {
@@ -57,6 +59,7 @@ export function PhoneVerificationCard() {
   const [phone, setPhone] = useState(savedPhone)
   const [otpId, setOtpId] = useState<string | null>(null)
   const [maskedPhone, setMaskedPhone] = useState('')
+  const [devCode, setDevCode] = useState('')
   const [code, setCode] = useState('')
   const [cooldown, setCooldown] = useState(0)
 
@@ -83,6 +86,7 @@ export function PhoneVerificationCard() {
     onSuccess: (data) => {
       setOtpId(data.otpId)
       setMaskedPhone(data.phone)
+      setDevCode(data.devCode ?? '')
       setCode('')
       setCooldown(data.resendWait)
       toast.success('Verification code sent.')
@@ -101,6 +105,7 @@ export function PhoneVerificationCard() {
     onSuccess: async (data) => {
       toast.success(`${data.phone} verified.`)
       setOtpId(null)
+      setDevCode('')
       setCode('')
       await getPocketBaseClient().collection('users').authRefresh()
     },
@@ -153,6 +158,14 @@ export function PhoneVerificationCard() {
                     ))}
                   </InputOTPGroup>
                 </InputOTP>
+                {devCode && (
+                  <p className="text-xs text-muted-foreground">
+                    Dev mode (no SMS provider):{' '}
+                    <span className="font-mono text-foreground">
+                      {devCode}
+                    </span>
+                  </p>
+                )}
               </Field>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -175,6 +188,7 @@ export function PhoneVerificationCard() {
                   variant="ghost"
                   onClick={() => {
                     setOtpId(null)
+                    setDevCode('')
                     setCode('')
                   }}
                 >

@@ -35,8 +35,10 @@ type phoneVerifyPayload struct {
 }
 
 // RegisterPhoneRoutes adds the custom phone OTP endpoints used for Tier 0
-// (Basic) phone verification.
-func RegisterPhoneRoutes(se *core.ServeEvent, app core.App, sender sms.Sender) {
+// (Basic) phone verification. When devMode is true the generated code is
+// returned in the response so development environments without an SMS
+// provider can still complete verification.
+func RegisterPhoneRoutes(se *core.ServeEvent, app core.App, sender sms.Sender, devMode bool) {
 	se.Router.POST("/api/dev-plaza/phone/request-otp", func(e *core.RequestEvent) error {
 		var payload phoneRequestPayload
 		if err := e.BindBody(&payload); err != nil {
@@ -113,6 +115,7 @@ func RegisterPhoneRoutes(se *core.ServeEvent, app core.App, sender sms.Sender) {
 			"phone":      maskPhone(phone),
 			"expiresIn":  int(otpTTL.Seconds()),
 			"resendWait": int(otpResendCooldown.Seconds()),
+			"devCode":    devCode(devMode, code),
 		})
 	})
 
@@ -191,4 +194,13 @@ func generateOTP() (string, error) {
 		return "", err
 	}
 	return fmt.Sprintf("%06d", n.Int64()), nil
+}
+
+// devCode returns the OTP in development mode and an empty string otherwise,
+// so the code is never exposed when a real SMS provider is configured.
+func devCode(devMode bool, code string) string {
+	if !devMode {
+		return ""
+	}
+	return code
 }

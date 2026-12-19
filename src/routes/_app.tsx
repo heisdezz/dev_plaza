@@ -19,6 +19,13 @@ function AppLayout() {
               </Link>
               <nav className="flex items-center gap-4 text-sm text-muted-foreground">
                 <Link
+                  to="/profile"
+                  className="transition-colors hover:text-foreground"
+                  activeProps={{ className: 'text-foreground' }}
+                >
+                  Profile
+                </Link>
+                <Link
                   to="/account"
                   className="transition-colors hover:text-foreground"
                   activeProps={{ className: 'text-foreground' }}

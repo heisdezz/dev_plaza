@@ -58,6 +58,9 @@ export function UserMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link to="/profile" />}>
+          Developer profile
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/account" />}>
           Account settings
         </DropdownMenuItem>

@@ -18,6 +18,8 @@ _No features are currently in progress._
 | Frontend | UI stack & libraries (shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck) and engineering rules in `AGENTS.md` | 2026-12-19 | [ui-stack.md](../features/ui-stack.md) |
 | Accounts & Profiles | Email and phone sign-up / authentication (PocketBase auth collections & flows) | 2026-12-19 | [auth.md](../features/auth.md) |
 | Accounts & Profiles | Email and phone OTP verification (Tier 0 — Basic) | 2026-12-19 | [auth.md](../features/auth.md) |
+| Accounts & Profiles | Developer profile (bio, skills, links, location, timezone, response time) | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
+| Accounts & Profiles | "Open to collaborate/work" profile flag | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
 | Documentation | Base project docs (`getting-started.md`, `architecture.md`, `configuration.md`), `PRODUCT.md`, feature docs folder, and implementation tracker | 2026-12-19 | — |
 
 ---
@@ -29,8 +31,8 @@ Items below reflect MVP scope from [`PRODUCT.md`](../../PRODUCT.md) §6.1, §7�
 ### Accounts & Profiles
 - [x] Email and phone sign-up / authentication (PocketBase auth collections & flows)
 - [x] Email and phone OTP verification (Tier 0 — Basic)
-- [ ] Developer profile (bio, skills, links, location, timezone, response time)
-- [ ] "Open to collaborate/work" profile flag
+- [x] Developer profile (bio, skills, links, location, timezone, response time)
+- [x] "Open to collaborate/work" profile flag
 - [ ] Public developer / seller profile page
 - [ ] Single account supporting both buyer and seller modes
 
