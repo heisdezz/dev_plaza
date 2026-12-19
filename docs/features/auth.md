@@ -27,7 +27,7 @@ Email/password authentication with PocketBase's built-in auth collection, plus e
 - `src/components/auth/user-menu.tsx` — avatar dropdown with account link and sign out.
 - `src/components/auth/phone-verification-card.tsx` — phone OTP request/verify UI with resend cooldown and OTP input.
 - `src/routes/_auth.tsx` + `_auth.login.tsx`, `_auth.register.tsx`, `_auth.forgot-password.tsx`, `_auth.reset-password.tsx`, `_auth.verify-email.tsx` — auth pages.
-- `src/routes/_app.tsx` + `_app.account.tsx` — protected layout and account settings page.
+- `src/routes/_app.tsx` + `_app.dashboard.account.tsx` — protected layout and account settings page (inside the dashboard sidebar shell).
 
 ## Behavior & contracts
 
@@ -42,7 +42,7 @@ Email/password authentication with PocketBase's built-in auth collection, plus e
 ## Verification
 
 1. `bun run typecheck` and `bun run build` pass; `cd backend && go build ./...` passes.
-2. Start the stack (`bun run dev:all`) and open `/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`, `/account`.
+2. Start the stack (`bun run dev:all`) and open `/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`, `/dashboard/account`.
 3. `POST /api/dev-plaza/phone/request-otp` returns an `otpId`; the code appears in the backend console as `SMS (dev console)`.
 4. Verifying the correct code succeeds; reusing it returns `400`; an immediate resend returns `429`.
 

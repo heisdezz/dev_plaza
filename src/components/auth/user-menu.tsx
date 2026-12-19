@@ -60,10 +60,10 @@ export function UserMenu() {
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link to="/profile" />}>
+          <DropdownMenuItem render={<Link to="/dashboard/profile" />}>
             Developer profile
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/account" />}>
+          <DropdownMenuItem render={<Link to="/dashboard/account" />}>
             Account settings
           </DropdownMenuItem>
         </DropdownMenuGroup>

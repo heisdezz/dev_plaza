@@ -49,7 +49,7 @@ function HomePage() {
           </span>
           <div className="flex items-center gap-2">
             {isValid ? (
-              <Button render={<Link to="/account" />} size="sm" variant="outline">
+              <Button render={<Link to="/dashboard" />} size="sm" variant="outline">
                 Account
               </Button>
             ) : (

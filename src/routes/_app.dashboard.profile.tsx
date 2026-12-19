@@ -41,7 +41,7 @@ import {
 } from '@/lib/validations/profile'
 import { useAuthStore } from '@/stores/auth-store'
 
-export const Route = createFileRoute('/_app/profile')({
+export const Route = createFileRoute('/_app/dashboard/profile')({
   component: ProfilePage,
 })
 

@@ -17,7 +17,7 @@ Adds a public profile page at `/developers/$id` and a read-only `public_profiles
 
 ### Frontend
 - `src/routes/developers.$id.tsx` — public profile page: avatar (via `pb.files.getURL`), name, headline, open-to-collaborate and response-time badges, bio, location/timezone/member-since metadata, skill badges, social link buttons (GitHub/X/LinkedIn from `react-icons`, website from lucide), a disabled Message placeholder, and a payment-safety note.
-- `src/routes/_app.profile.tsx` — "View public profile" action on the profile settings page.
+- `src/routes/_app.dashboard.profile.tsx` — "View public profile" action on the profile settings page.
 - `package.json` — adds `react-icons` (lucide-react v1 no longer ships brand icons).
 
 ## Behavior & contracts

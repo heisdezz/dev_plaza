@@ -18,7 +18,7 @@ import {
 } from '@/lib/pocketbase'
 import { useAuthStore } from '@/stores/auth-store'
 
-export const Route = createFileRoute('/_app/account')({
+export const Route = createFileRoute('/_app/dashboard/account')({
   component: AccountPage,
 })
 

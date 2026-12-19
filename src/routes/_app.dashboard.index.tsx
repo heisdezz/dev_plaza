@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { EyeIcon, MoreHorizontalIcon, PencilIcon } from 'lucide-react'
+import { EyeIcon, MoreHorizontalIcon, PencilIcon, PlusIcon } from 'lucide-react'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
 import type { RecordModel } from 'pocketbase'
@@ -132,6 +132,18 @@ function MyListingsPage() {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">My listings</h1>
+          <p className="text-sm text-muted-foreground">
+            Manage your active, paused, and draft listings.
+          </p>
+        </div>
+        <Button render={<Link to="/dashboard/new" />}>
+          <PlusIcon />
+          New listing
+        </Button>
+      </div>
       {listings.map((listing) => (
         <ListingRow
           key={listing.id}

@@ -63,7 +63,7 @@ function RegisterPage() {
         // Mailer may be unconfigured in development; not a blocker.
       }
       toast.success('Account created. Check your email to verify it.')
-      await navigate({ to: '/account' })
+      await navigate({ to: '/dashboard' })
     } catch (error) {
       toast.error(getPocketBaseErrorMessage(error))
     }
