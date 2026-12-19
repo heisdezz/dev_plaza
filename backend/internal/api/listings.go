@@ -13,6 +13,7 @@ import (
 	"github.com/pocketbase/pocketbase/apis"
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/security"
+	validation "github.com/pocketbase/ozzo-validation/v4"
 
 	"dev_plaza/backend/internal/paystack"
 	"dev_plaza/backend/internal/plans"
@@ -42,12 +43,16 @@ func RegisterListingHooks(app core.App) {
 		if payLink := strings.TrimSpace(rec.GetString("paymentLink")); payLink != "" {
 			u, err := url.Parse(payLink)
 			if err != nil || strings.ToLower(u.Scheme) != "https" || u.Host == "" {
-				return fmt.Errorf("paymentLink must be a valid HTTPS URL")
+				return validation.Errors{
+					"paymentLink": validation.NewError("invalid_url", "Payment link must be a valid HTTPS URL."),
+				}
 			}
 			host := strings.ToLower(u.Hostname())
 			for _, short := range blockedShorteners {
 				if host == short || strings.HasSuffix(host, "."+short) {
-					return fmt.Errorf("URL shorteners (%s) are not allowed for payment links", short)
+					return validation.Errors{
+						"paymentLink": validation.NewError("shortener_blocked", fmt.Sprintf("URL shorteners (%s) are not allowed for payment links.", short)),
+					}
 				}
 			}
 		}
@@ -111,31 +116,37 @@ func RegisterListingHooks(app core.App) {
 				}
 			}
 
-			// Enforce seller active listing cap and stamp expiry window.
-			if status == "active" {
-				seller, err := app.FindRecordById("users", rec.GetString("seller"))
-				if err == nil {
-					if seller.GetBool("suspended") {
-						return fmt.Errorf("your account is suspended and cannot publish listings")
+			// Enforce seller active + in-review listing cap (Free: 2, Pro: 15, Studio: 50)
+			// and stamp expiry window when active.
+			seller, err := app.FindRecordById("users", rec.GetString("seller"))
+			if err == nil {
+				if seller.GetBool("suspended") {
+					return validation.Errors{
+						"status": validation.NewError("account_suspended", "Your account is suspended and cannot publish listings."),
 					}
-					spec := plans.Get(seller.GetString("plan"))
-					activeListings, err := app.FindRecordsByFilter(
-						"listings",
-						"seller = {:seller} && status = 'active' && id != {:id}",
-						"",
-						spec.ActiveLimit+1,
-						0,
-						map[string]any{
-							"seller": seller.Id,
-							"id":     rec.Id,
-						},
-					)
-					if err == nil && len(activeListings) >= spec.ActiveLimit {
-						return fmt.Errorf("your %s plan allows up to %d active listings — pause one or upgrade to publish more", spec.Name, spec.ActiveLimit)
+				}
+				spec := plans.Get(seller.GetString("plan"))
+				countedListings, err := app.FindRecordsByFilter(
+					"listings",
+					"seller = {:seller} && (status = 'active' || status = 'in_review') && id != {:id}",
+					"",
+					spec.ActiveLimit+1,
+					0,
+					map[string]any{
+						"seller": seller.Id,
+						"id":     rec.Id,
+					},
+				)
+				if err == nil && len(countedListings) >= spec.ActiveLimit {
+					return validation.Errors{
+						"status": validation.NewError(
+							"plan_limit_reached",
+							fmt.Sprintf("Your %s plan allows up to %d active/in-review listings. Pause or delete one, or upgrade your plan to publish more.", spec.Name, spec.ActiveLimit),
+						),
 					}
-					if rec.GetDateTime("expiresAt").IsZero() {
-						rec.Set("expiresAt", time.Now().AddDate(0, 0, spec.ExpiryDays))
-					}
+				}
+				if status == "active" && rec.GetDateTime("expiresAt").IsZero() {
+					rec.Set("expiresAt", time.Now().AddDate(0, 0, spec.ExpiryDays))
 				}
 			}
 		}

@@ -242,6 +242,10 @@ function MyListingsPage() {
 
   const listings = listingsQuery.data.listings
   const activeCount = listings.filter((l) => l.status === 'active').length
+  const usedSlots = listings.filter(
+    (l) => l.status === 'active' || l.status === 'in_review',
+  ).length
+  const atPlanLimit = usedSlots >= spec.activeLimit
   const totalViews = listings.reduce((s, l) => s + (typeof l.views === 'number' ? l.views : 0), 0)
   const totalClicks = listings.reduce((s, l) => s + (typeof l.outboundClicks === 'number' ? l.outboundClicks : 0), 0)
   const disabledLinks = listings.filter((l) => Boolean(l.paymentLinkDisabled))
@@ -266,6 +270,23 @@ function MyListingsPage() {
           </Button>
         </div>
       </div>
+
+      {atPlanLimit && (
+        <Alert>
+          <AlertTriangleIcon />
+          <AlertTitle>
+            {spec.name} plan listing limit reached ({usedSlots}/{spec.activeLimit})
+          </AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>
+              Pause or delete an existing listing, or upgrade your plan to publish more. You can still save drafts.
+            </span>
+            <Button size="xs" variant="outline" render={<Link to="/dashboard/billing" />}>
+              Upgrade plan
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {planStatus === 'grace' && (
         <Alert>
@@ -293,13 +314,13 @@ function MyListingsPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs">
-              Active slots ({spec.name})
-              <span>{activeCount}/{spec.activeLimit}</span>
+              Used slots ({spec.name})
+              <span>{usedSlots}/{spec.activeLimit}</span>
             </CardDescription>
-            <CardTitle className="text-2xl tabular-nums">{activeCount}</CardTitle>
+            <CardTitle className="text-2xl tabular-nums">{activeCount} active</CardTitle>
           </CardHeader>
           <CardContent>
-            <Progress value={Math.min(100, (activeCount / spec.activeLimit) * 100)} />
+            <Progress value={Math.min(100, (usedSlots / spec.activeLimit) * 100)} />
           </CardContent>
         </Card>
         <Card>

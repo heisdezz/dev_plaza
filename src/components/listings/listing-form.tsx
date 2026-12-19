@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
-import { Loader2Icon } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { AlertTriangleIcon, Loader2Icon } from 'lucide-react'
 import type { RecordModel } from 'pocketbase'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -38,6 +39,7 @@ import {
   getPocketBaseClient,
   getPocketBaseErrorMessage,
 } from '@/lib/pocketbase'
+import { PLANS, type PlanId } from '@/lib/trust'
 import {
   LISTING_DEFAULTS,
   listingSchema,
@@ -92,8 +94,27 @@ function defaultsFromListing(listing?: RecordModel): ListingValues {
 
 export function ListingForm({ mode, listing }: ListingFormProps) {
   const navigate = useNavigate()
-  const sellerId = useAuthStore((state) => state.record?.id)
+  const record = useAuthStore((state) => state.record)
+  const sellerId = record?.id
+  const planId = (asString(record?.plan) || 'free') as PlanId
+  const planSpec = PLANS[planId] ?? PLANS.free
   const [images, setImages] = useState<File[]>([])
+
+  // Track active/in-review slots against the seller's plan limit (excluding current listing on edit)
+  const usageQuery = useQuery({
+    queryKey: ['seller-slot-usage', sellerId, listing?.id ?? 'new'],
+    enabled: Boolean(sellerId),
+    queryFn: async () => {
+      const items = await getPocketBaseClient().collection('listings').getFullList({
+        filter: `seller = "${sellerId}" && (status = "active" || status = "in_review")${listing?.id ? ` && id != "${listing.id}"` : ''}`,
+        fields: 'id,status',
+      })
+      return items.length
+    },
+  })
+
+  const usedSlots = usageQuery.data ?? 0
+  const atPlanLimit = usedSlots >= planSpec.activeLimit
 
   const defaults = useMemo(() => defaultsFromListing(listing), [listing])
 
@@ -212,6 +233,22 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
       className="space-y-6"
       noValidate
     >
+      {atPlanLimit && (
+        <Alert>
+          <AlertTriangleIcon />
+          <AlertTitle>
+            {planSpec.name} plan listing limit reached ({usedSlots}/{planSpec.activeLimit})
+          </AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>
+              Your {planSpec.name} plan allows up to {planSpec.activeLimit} active or in-review listings. Save this as a draft, pause an existing listing, or upgrade your plan to publish more.
+            </span>
+            <Button size="xs" variant="outline" render={<Link to="/dashboard/billing" />}>
+              Upgrade plan
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       <FieldGroup>
         <Card>
           <CardHeader>
@@ -667,11 +704,15 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
           </Button>
           <Button
             type="button"
-            disabled={saveListing.isPending}
+            disabled={saveListing.isPending || atPlanLimit}
             onClick={handleSubmit(submit('publish'))}
           >
             {saveListing.isPending && <Loader2Icon className="animate-spin" />}
-            {mode === 'create' ? 'Publish' : 'Save & publish'}
+            {atPlanLimit
+              ? `Limit reached (${usedSlots}/${planSpec.activeLimit})`
+              : mode === 'create'
+                ? 'Publish'
+                : 'Save & publish'}
           </Button>
         </div>
       </FieldGroup>
