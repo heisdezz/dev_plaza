@@ -13,6 +13,7 @@ import (
 
 	"dev_plaza/backend/internal/api"
 	"dev_plaza/backend/internal/appconfig"
+	"dev_plaza/backend/internal/seed"
 	"dev_plaza/backend/internal/sms"
 	_ "dev_plaza/backend/migrations"
 )
@@ -36,6 +37,9 @@ func main() {
 	migratecmd.MustRegister(app, app.RootCmd, migratecmd.Config{
 		Automigrate: isGoRun,
 	})
+
+	// Automated listing checks, entitlement enforcement, and expiry rules.
+	api.RegisterListingHooks(app)
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		// Seed PocketBase app metadata from app.config.json if still at defaults.
@@ -64,6 +68,20 @@ func main() {
 
 		// Phone OTP verification (Tier 0).
 		api.RegisterPhoneRoutes(se, app, smsSender, otpDevMode())
+
+		// MVP Phase 1 domain routes.
+		api.RegisterListingRoutes(se, app)
+		api.RegisterBillingRoutes(se, app)
+		api.RegisterMessagingRoutes(se, app)
+		api.RegisterVerificationRoutes(se, app)
+		api.RegisterAdminRoutes(se, app)
+
+		// Idempotent dev seed data (only populates when listings table is empty).
+		if os.Getenv("DISABLE_SEED") != "true" {
+			if err := seed.Run(app); err != nil {
+				app.Logger().Warn("seed failed", "error", err)
+			}
+		}
 
 		// Serve static files from ./pb_public (if present).
 		se.Router.GET("/{path...}", apis.Static(os.DirFS("./pb_public"), false))
