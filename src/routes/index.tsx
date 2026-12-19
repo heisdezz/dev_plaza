@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/reui/badge'
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/card'
 import { appConfig, getPocketBaseUrl } from '@/config/app'
 import { getPocketBaseClient } from '@/lib/pocketbase'
+import { useAuthStore } from '@/stores/auth-store'
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/')({
 
 function HomePage() {
   const pbUrl = getPocketBaseUrl()
+  const isValid = useAuthStore((state) => state.isValid)
 
   const healthCheck = useMutation({
     mutationFn: async () => {
@@ -41,6 +43,28 @@ function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-between px-6 py-16">
       <div className="space-y-8">
+        <nav className="flex items-center justify-between">
+          <span className="text-sm font-semibold tracking-tight">
+            {appConfig.name}
+          </span>
+          <div className="flex items-center gap-2">
+            {isValid ? (
+              <Button render={<Link to="/account" />} size="sm" variant="outline">
+                Account
+              </Button>
+            ) : (
+              <>
+                <Button render={<Link to="/login" />} size="sm" variant="ghost">
+                  Sign in
+                </Button>
+                <Button render={<Link to="/register" />} size="sm">
+                  Get started
+                </Button>
+              </>
+            )}
+          </div>
+        </nav>
+
         <header className="space-y-3">
           <Badge variant="outline" radius="full">
             v{appConfig.version} · TanStack Start + PocketBase (Go)

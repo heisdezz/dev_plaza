@@ -7,6 +7,7 @@ import {
   createRootRouteWithContext,
 } from '@tanstack/react-router'
 import { ThemeProvider } from 'next-themes'
+import { AuthSync } from '@/components/auth/auth-sync'
 import { Toaster } from '@/components/ui/sonner'
 import { appConfig } from '@/config/app'
 import type { RouterContext } from '@/router'
@@ -32,6 +33,7 @@ function RootComponent() {
     <RootDocument>
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
         <QueryClientProvider client={queryClient}>
+          <AuthSync />
           <Outlet />
           <Toaster richColors position="bottom-right" />
         </QueryClientProvider>

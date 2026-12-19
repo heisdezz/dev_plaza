@@ -6,10 +6,7 @@
 
 ## Currently in progress
 
-| Area | Item | Started | Notes |
-| :--- | :--- | :--- | :--- |
-| Accounts & Profiles | Email and phone sign-up / authentication (PocketBase auth collections & flows) | 2026-12-19 | Auth routes, session store, protected routes |
-| Accounts & Profiles | Email and phone OTP verification (Tier 0 — Basic) | 2026-12-19 | Email via PocketBase; phone OTP via custom Go endpoint |
+_No features are currently in progress._
 
 ---
 
@@ -19,6 +16,8 @@
 | :--- | :--- | :--- | :--- |
 | Foundation | App scaffold & shared config (TanStack Start frontend, PocketBase Go backend, `app.config.json`, `GET /api/app-info`, starter health-check page) | 2026-12-19 | [app-scaffold.md](../features/app-scaffold.md) |
 | Frontend | UI stack & libraries (shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck) and engineering rules in `AGENTS.md` | 2026-12-19 | [ui-stack.md](../features/ui-stack.md) |
+| Accounts & Profiles | Email and phone sign-up / authentication (PocketBase auth collections & flows) | 2026-12-19 | [auth.md](../features/auth.md) |
+| Accounts & Profiles | Email and phone OTP verification (Tier 0 — Basic) | 2026-12-19 | [auth.md](../features/auth.md) |
 | Documentation | Base project docs (`getting-started.md`, `architecture.md`, `configuration.md`), `PRODUCT.md`, feature docs folder, and implementation tracker | 2026-12-19 | — |
 
 ---
@@ -28,8 +27,8 @@
 Items below reflect MVP scope from [`PRODUCT.md`](../../PRODUCT.md) §6.1, §7–§11.
 
 ### Accounts & Profiles
-- [ ] Email and phone sign-up / authentication (PocketBase auth collections & flows)
-- [ ] Email and phone OTP verification (Tier 0 — Basic)
+- [x] Email and phone sign-up / authentication (PocketBase auth collections & flows)
+- [x] Email and phone OTP verification (Tier 0 — Basic)
 - [ ] Developer profile (bio, skills, links, location, timezone, response time)
 - [ ] "Open to collaborate/work" profile flag
 - [ ] Public developer / seller profile page

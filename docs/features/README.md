@@ -8,6 +8,7 @@ Each completed feature in **Dev Plaza** has its own document in this folder. A f
 | :--- | :--- | :--- | :--- |
 | App Scaffold & Shared Config | TanStack Start frontend, PocketBase Go backend, shared `app.config.json`, `/api/app-info` endpoint, and starter health-check page | Done | [app-scaffold.md](./app-scaffold.md) |
 | UI Stack & Frontend Libraries | shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck | Done | [ui-stack.md](./ui-stack.md) |
+| Authentication & Tier 0 Verification | Email/password auth, session store, protected routes, email verification, password reset, and custom phone OTP verification | Done | [auth.md](./auth.md) |
 
 ## Adding a new feature doc
 
