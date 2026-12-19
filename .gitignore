@@ -1,0 +1,28 @@
+# Frontend / Node
+node_modules/
+dist/
+.output/
+.nitro/
+.tanstack/
+.vinxi/
+*.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# PocketBase data, runtime artifacts, and built Go binary
+backend/pb_data/
+backend/pb_migrations_generated/
+backend/dev-plaza-server
+backend/pocketbase
+pb_data/
+*.db
+*.db-shm
+*.db-wal
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.log

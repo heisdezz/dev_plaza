@@ -1,0 +1,22 @@
+{
+  "name": "Dev Plaza",
+  "shortName": "DevPlaza",
+  "tagline": "Discover, buy, and sell codebases, apps, and micro-SaaS.",
+  "description": "A classifieds marketplace where developers list and sell codebases, apps, and app businesses, and buyers connect directly with the people who built them.",
+  "version": "0.1.0",
+  "url": "http://localhost:3000",
+  "apiUrl": "http://127.0.0.1:8090",
+  "locale": "en-NG",
+  "currency": "NGN",
+  "supportEmail": "support@devplaza.example",
+  "links": {
+    "github": "",
+    "x": "",
+    "docs": "/docs"
+  },
+  "legal": {
+    "companyName": "Dev Plaza",
+    "termsUrl": "/terms",
+    "privacyUrl": "/privacy"
+  }
+}

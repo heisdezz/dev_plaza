@@ -1,0 +1,48 @@
+# Feature Documentation
+
+Each completed feature in **Dev Plaza** has its own document in this folder. A feature doc is added when a feature is finished and verified, and linked from the corresponding entry in [`../implementation/status.md`](../implementation/status.md).
+
+## Completed features
+
+| Feature | Summary | Status | Doc |
+| :--- | :--- | :--- | :--- |
+| App Scaffold & Shared Config | TanStack Start frontend, PocketBase Go backend, shared `app.config.json`, `/api/app-info` endpoint, and starter health-check page | Done | [app-scaffold.md](./app-scaffold.md) |
+| UI Stack & Frontend Libraries | shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck | Done | [ui-stack.md](./ui-stack.md) |
+
+## Adding a new feature doc
+
+When a feature is completed:
+
+1. Create `docs/features/<feature-slug>.md` using the template below.
+2. Add a row to the table above.
+3. Move the item to **Done** in [`../implementation/status.md`](../implementation/status.md) and link to the new feature doc.
+
+### Template
+
+```markdown
+# <Feature Name>
+
+- **Status:** Done
+- **Completed:** YYYY-MM-DD
+- **Scope:** Frontend / Backend / Both
+
+## Overview
+
+Brief description of what the feature does and why it exists.
+
+## Key files
+
+- `path/to/file` — what it does
+
+## Behavior & contracts
+
+Endpoints, collections, routes, UI flows, or configuration introduced.
+
+## Verification
+
+How to verify the feature works (commands, manual checks, edge cases).
+
+## Limitations & follow-ups
+
+Known gaps or next steps not included in this iteration.
+```
