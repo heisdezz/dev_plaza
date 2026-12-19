@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppAccountRouteImport } from './routes/_app.account'
+import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
@@ -20,6 +21,9 @@ import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth.verify-email'
 import { Route as DevelopersIdRouteImport } from './routes/developers.$id'
+import { Route as AppDashboardIndexRouteImport } from './routes/_app.dashboard.index'
+import { Route as AppDashboardNewRouteImport } from './routes/_app.dashboard.new'
+import { Route as AppDashboardIdEditRouteImport } from './routes/_app.dashboard.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +41,11 @@ const AuthRoute = AuthRouteImport.update({
 const AppAccountRoute = AppAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -74,10 +83,26 @@ const DevelopersIdRoute = DevelopersIdRouteImport.update({
   path: '/developers/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppDashboardIndexRoute = AppDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppDashboardRoute,
+} as any)
+const AppDashboardNewRoute = AppDashboardNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AppDashboardRoute,
+} as any)
+const AppDashboardIdEditRoute = AppDashboardIdEditRouteImport.update({
+  id: '/$id/edit',
+  path: '/$id/edit',
+  getParentRoute: () => AppDashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AppAccountRoute
+  '/dashboard': typeof AppDashboardRouteWithChildren
   '/profile': typeof AppProfileRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -85,6 +110,9 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/dashboard/new': typeof AppDashboardNewRoute
+  '/dashboard/': typeof AppDashboardIndexRoute
+  '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,6 +124,9 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/dashboard/new': typeof AppDashboardNewRoute
+  '/dashboard': typeof AppDashboardIndexRoute
+  '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,6 +134,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/_app/account': typeof AppAccountRoute
+  '/_app/dashboard': typeof AppDashboardRouteWithChildren
   '/_app/profile': typeof AppProfileRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -110,12 +142,16 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/verify-email': typeof AuthVerifyEmailRoute
   '/developers/$id': typeof DevelopersIdRoute
+  '/_app/dashboard/new': typeof AppDashboardNewRoute
+  '/_app/dashboard/': typeof AppDashboardIndexRoute
+  '/_app/dashboard/$id/edit': typeof AppDashboardIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/account'
+    | '/dashboard'
     | '/profile'
     | '/forgot-password'
     | '/login'
@@ -123,6 +159,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/developers/$id'
+    | '/dashboard/new'
+    | '/dashboard/'
+    | '/dashboard/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -134,12 +173,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/developers/$id'
+    | '/dashboard/new'
+    | '/dashboard'
+    | '/dashboard/$id/edit'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_auth'
     | '/_app/account'
+    | '/_app/dashboard'
     | '/_app/profile'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -147,6 +190,9 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/verify-email'
     | '/developers/$id'
+    | '/_app/dashboard/new'
+    | '/_app/dashboard/'
+    | '/_app/dashboard/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +230,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/profile': {
@@ -235,16 +288,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevelopersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/dashboard/': {
+      id: '/_app/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof AppDashboardIndexRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
+    '/_app/dashboard/new': {
+      id: '/_app/dashboard/new'
+      path: '/new'
+      fullPath: '/dashboard/new'
+      preLoaderRoute: typeof AppDashboardNewRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
+    '/_app/dashboard/$id/edit': {
+      id: '/_app/dashboard/$id/edit'
+      path: '/$id/edit'
+      fullPath: '/dashboard/$id/edit'
+      preLoaderRoute: typeof AppDashboardIdEditRouteImport
+      parentRoute: typeof AppDashboardRoute
+    }
   }
 }
 
+interface AppDashboardRouteChildren {
+  AppDashboardNewRoute: typeof AppDashboardNewRoute
+  AppDashboardIndexRoute: typeof AppDashboardIndexRoute
+  AppDashboardIdEditRoute: typeof AppDashboardIdEditRoute
+}
+
+const AppDashboardRouteChildren: AppDashboardRouteChildren = {
+  AppDashboardNewRoute: AppDashboardNewRoute,
+  AppDashboardIndexRoute: AppDashboardIndexRoute,
+  AppDashboardIdEditRoute: AppDashboardIdEditRoute,
+}
+
+const AppDashboardRouteWithChildren = AppDashboardRoute._addFileChildren(
+  AppDashboardRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
+  AppDashboardRoute: typeof AppDashboardRouteWithChildren
   AppProfileRoute: typeof AppProfileRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
+  AppDashboardRoute: AppDashboardRouteWithChildren,
   AppProfileRoute: AppProfileRoute,
 }
 

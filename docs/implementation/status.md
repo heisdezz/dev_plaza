@@ -21,6 +21,9 @@ _No features are currently in progress._
 | Accounts & Profiles | Developer profile (bio, skills, links, location, timezone, response time) | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
 | Accounts & Profiles | "Open to collaborate/work" profile flag | 2026-12-19 | [developer-profile.md](../features/developer-profile.md) |
 | Accounts & Profiles | Public developer / seller profile page | 2026-12-19 | [public-profile.md](../features/public-profile.md) |
+| Listings | Listings schema & migrations (`listings` collection with seller-owned rules) | 2026-12-19 | [listing-management.md](../features/listing-management.md) |
+| Listings | Listing fields (basics, pricing, sale model, technical, rights & handover, live-app metrics, checkout link) | 2026-12-19 | [listing-management.md](../features/listing-management.md) |
+| Listings | Seller listing CRUD: create, edit, pause, activate, mark sold, delete + dashboard | 2026-12-19 | [listing-management.md](../features/listing-management.md) |
 | Documentation | Base project docs (`getting-started.md`, `architecture.md`, `configuration.md`), `PRODUCT.md`, feature docs folder, and implementation tracker | 2026-12-19 | — |
 
 ---
@@ -38,9 +41,10 @@ Items below reflect MVP scope from [`PRODUCT.md`](../../PRODUCT.md) §6.1, §7�
 - [ ] Single account supporting both buyer and seller modes
 
 ### Listings
-- [ ] PocketBase schema & migrations for listings (`Codebase` and `App` types)
-- [ ] Listing create, edit, pause, renew, mark sold, and delete flows
-- [ ] Listing fields: basics, pricing (`contact for price` or fixed), sale model (exclusive vs multi-buyer licence), technical metadata, rights & handover declaration, optional live-app metrics, external checkout/payment link
+- [x] PocketBase schema & migrations for listings (`Codebase` and `App` types)
+- [x] Listing create, edit, pause, mark sold, and delete flows (seller dashboard)
+- [x] Listing fields: basics, pricing (`contact for price` or fixed), sale model (exclusive vs multi-buyer licence), technical metadata, rights & handover declaration, optional live-app metrics, external checkout/payment link
+- [ ] Listing renewal and expiry handling
 - [ ] Media uploads (images & video per plan limit)
 - [ ] Listing lifecycle enforcement (`Draft → In review → Active → Paused / Sold / Expired / Removed`)
 - [ ] Automated submission checks (prohibited keywords, duplicate detection, HTTPS & link reputation checks, no URL shorteners)
