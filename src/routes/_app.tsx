@@ -12,7 +12,7 @@ function AppLayout() {
     <RequireAuth>
       <div className="min-h-svh">
         <header className="border-b">
-          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
+          <div className="container mx-auto flex h-14 items-center justify-between px-6">
             <div className="flex items-center gap-6">
               <Link to="/" className="text-sm font-semibold tracking-tight">
                 {appConfig.name}
@@ -37,7 +37,7 @@ function AppLayout() {
             <UserMenu />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-6 py-10">
+        <main className="container mx-auto px-6 py-10">
           <Outlet />
         </main>
       </div>

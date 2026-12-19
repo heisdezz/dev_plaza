@@ -41,7 +41,7 @@ function HomePage() {
   })
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-between px-6 py-16">
+    <main className="container mx-auto flex min-h-screen flex-col justify-between px-6 py-16">
       <div className="space-y-8">
         <nav className="flex items-center justify-between">
           <span className="text-sm font-semibold tracking-tight">
