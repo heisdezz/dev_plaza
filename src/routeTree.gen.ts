@@ -37,6 +37,7 @@ import { Route as AppDashboardNotificationsRouteImport } from './routes/_app.das
 import { Route as AppDashboardProfileRouteImport } from './routes/_app.dashboard.profile'
 import { Route as AppDashboardVerificationRouteImport } from './routes/_app.dashboard.verification'
 import { Route as AppDashboardIdEditRouteImport } from './routes/_app.dashboard.$id.edit'
+import { Route as AppDashboardBillingCallbackRouteImport } from './routes/_app.dashboard.billing.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -179,6 +180,12 @@ const AppDashboardIdEditRoute = AppDashboardIdEditRouteImport.update({
   path: '/$id/edit',
   getParentRoute: () => AppDashboardRoute,
 } as any)
+const AppDashboardBillingCallbackRoute =
+  AppDashboardBillingCallbackRouteImport.update({
+    id: '/callback',
+    path: '/callback',
+    getParentRoute: () => AppDashboardBillingRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,7 +206,7 @@ export interface FileRoutesByFullPath {
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings/': typeof ListingsIndexRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
-  '/dashboard/billing': typeof AppDashboardBillingRoute
+  '/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/dashboard/messages': typeof AppDashboardMessagesRoute
   '/dashboard/new': typeof AppDashboardNewRoute
   '/dashboard/notifications': typeof AppDashboardNotificationsRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/verification': typeof AppDashboardVerificationRoute
   '/dashboard/': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
+  '/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -226,7 +234,7 @@ export interface FileRoutesByTo {
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings': typeof ListingsIndexRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
-  '/dashboard/billing': typeof AppDashboardBillingRoute
+  '/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/dashboard/messages': typeof AppDashboardMessagesRoute
   '/dashboard/new': typeof AppDashboardNewRoute
   '/dashboard/notifications': typeof AppDashboardNotificationsRoute
@@ -234,6 +242,7 @@ export interface FileRoutesByTo {
   '/dashboard/verification': typeof AppDashboardVerificationRoute
   '/dashboard': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
+  '/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,7 +266,7 @@ export interface FileRoutesById {
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings/': typeof ListingsIndexRoute
   '/_app/dashboard/account': typeof AppDashboardAccountRoute
-  '/_app/dashboard/billing': typeof AppDashboardBillingRoute
+  '/_app/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/_app/dashboard/messages': typeof AppDashboardMessagesRoute
   '/_app/dashboard/new': typeof AppDashboardNewRoute
   '/_app/dashboard/notifications': typeof AppDashboardNotificationsRoute
@@ -265,6 +274,7 @@ export interface FileRoutesById {
   '/_app/dashboard/verification': typeof AppDashboardVerificationRoute
   '/_app/dashboard/': typeof AppDashboardIndexRoute
   '/_app/dashboard/$id/edit': typeof AppDashboardIdEditRoute
+  '/_app/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/dashboard/verification'
     | '/dashboard/'
     | '/dashboard/$id/edit'
+    | '/dashboard/billing/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/dashboard/verification'
     | '/dashboard'
     | '/dashboard/$id/edit'
+    | '/dashboard/billing/callback'
   id:
     | '__root__'
     | '/'
@@ -352,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard/verification'
     | '/_app/dashboard/'
     | '/_app/dashboard/$id/edit'
+    | '/_app/dashboard/billing/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -567,12 +580,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardIdEditRouteImport
       parentRoute: typeof AppDashboardRoute
     }
+    '/_app/dashboard/billing/callback': {
+      id: '/_app/dashboard/billing/callback'
+      path: '/callback'
+      fullPath: '/dashboard/billing/callback'
+      preLoaderRoute: typeof AppDashboardBillingCallbackRouteImport
+      parentRoute: typeof AppDashboardBillingRoute
+    }
   }
 }
 
+interface AppDashboardBillingRouteChildren {
+  AppDashboardBillingCallbackRoute: typeof AppDashboardBillingCallbackRoute
+}
+
+const AppDashboardBillingRouteChildren: AppDashboardBillingRouteChildren = {
+  AppDashboardBillingCallbackRoute: AppDashboardBillingCallbackRoute,
+}
+
+const AppDashboardBillingRouteWithChildren =
+  AppDashboardBillingRoute._addFileChildren(AppDashboardBillingRouteChildren)
+
 interface AppDashboardRouteChildren {
   AppDashboardAccountRoute: typeof AppDashboardAccountRoute
-  AppDashboardBillingRoute: typeof AppDashboardBillingRoute
+  AppDashboardBillingRoute: typeof AppDashboardBillingRouteWithChildren
   AppDashboardMessagesRoute: typeof AppDashboardMessagesRoute
   AppDashboardNewRoute: typeof AppDashboardNewRoute
   AppDashboardNotificationsRoute: typeof AppDashboardNotificationsRoute
@@ -584,7 +615,7 @@ interface AppDashboardRouteChildren {
 
 const AppDashboardRouteChildren: AppDashboardRouteChildren = {
   AppDashboardAccountRoute: AppDashboardAccountRoute,
-  AppDashboardBillingRoute: AppDashboardBillingRoute,
+  AppDashboardBillingRoute: AppDashboardBillingRouteWithChildren,
   AppDashboardMessagesRoute: AppDashboardMessagesRoute,
   AppDashboardNewRoute: AppDashboardNewRoute,
   AppDashboardNotificationsRoute: AppDashboardNotificationsRoute,

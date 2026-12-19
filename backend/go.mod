@@ -3,6 +3,7 @@ module dev_plaza/backend
 go 1.27
 
 require (
+	github.com/joho/godotenv v1.5.1
 	github.com/pocketbase/pocketbase v0.40.6
 	golang.org/x/crypto v0.58.0
 )

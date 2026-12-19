@@ -53,18 +53,25 @@ function VerificationPage() {
 
   const applyMutation = useMutation({
     mutationFn: async () => {
-      const { data } = await api.post('/api/dev-plaza/verification/apply', {
-        tier: selectedTier,
-        workLink,
-        businessName,
-        registrationNumber,
-        documentNote,
-        notes,
-      })
+      const { data } = await api.post<{ mode?: string; authorizationUrl?: string }>(
+        '/api/dev-plaza/verification/apply',
+        {
+          tier: selectedTier,
+          workLink,
+          businessName,
+          registrationNumber,
+          documentNote,
+          notes,
+        },
+      )
       return data
     },
-    onSuccess: () => {
-      toast.success(`Tier ${selectedTier} application submitted (dev fee captured).`)
+    onSuccess: (data) => {
+      if (data.mode === 'paystack' && data.authorizationUrl) {
+        window.location.assign(data.authorizationUrl)
+        return
+      }
+      toast.success(`Tier ${selectedTier} application submitted.`)
       setWorkLink('')
       setBusinessName('')
       setRegistrationNumber('')

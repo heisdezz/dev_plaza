@@ -177,13 +177,21 @@ function MyListingsPage() {
 
   const boostMutation = useMutation({
     mutationFn: async () => {
-      if (!boostTarget) return
-      await api.post(`/api/dev-plaza/listings/${boostTarget.id}/boost`, {
-        days: Number(boostDays),
-        source: boostSource,
-      })
+      if (!boostTarget) return null
+      const { data } = await api.post<{ mode?: string; authorizationUrl?: string }>(
+        `/api/dev-plaza/listings/${boostTarget.id}/boost`,
+        {
+          days: Number(boostDays),
+          source: boostSource,
+        },
+      )
+      return data
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data?.mode === 'paystack' && data.authorizationUrl) {
+        window.location.assign(data.authorizationUrl)
+        return
+      }
       toast.success('Listing boosted!')
       setBoostTarget(null)
       refresh()

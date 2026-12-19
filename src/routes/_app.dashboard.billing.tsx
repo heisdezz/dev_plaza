@@ -59,10 +59,17 @@ function BillingPage() {
 
   const subscribe = useMutation({
     mutationFn: async (planId: PlanId) => {
-      const { data } = await api.post('/api/dev-plaza/billing/subscribe', { plan: planId })
+      const { data } = await api.post<{ mode?: string; authorizationUrl?: string }>(
+        '/api/dev-plaza/billing/subscribe',
+        { plan: planId },
+      )
       return data
     },
-    onSuccess: async (_, planId) => {
+    onSuccess: async (data, planId) => {
+      if (data.mode === 'paystack' && data.authorizationUrl) {
+        window.location.assign(data.authorizationUrl)
+        return
+      }
       await refreshAuth()
       toast.success(`Switched to ${PLANS[planId].name} plan.`)
     },

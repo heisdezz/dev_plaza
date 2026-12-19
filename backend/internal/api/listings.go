@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -11,7 +12,9 @@ import (
 
 	"github.com/pocketbase/pocketbase/apis"
 	"github.com/pocketbase/pocketbase/core"
+	"github.com/pocketbase/pocketbase/tools/security"
 
+	"dev_plaza/backend/internal/paystack"
 	"dev_plaza/backend/internal/plans"
 )
 
@@ -147,7 +150,8 @@ func RegisterListingHooks(app core.App) {
 
 // RegisterListingRoutes registers view tracking, outbound checkout redirect,
 // renewal, and boost endpoints.
-func RegisterListingRoutes(se *core.ServeEvent, app core.App) {
+func RegisterListingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Client, frontendURL string) {
+	callbackURL := strings.TrimRight(frontendURL, "/") + "/dashboard/billing/callback"
 	// Increment view & unique view count
 	se.Router.POST("/api/dev-plaza/listings/{id}/view", func(e *core.RequestEvent) error {
 		id := e.Request.PathValue("id")
@@ -274,7 +278,6 @@ func RegisterListingRoutes(se *core.ServeEvent, app core.App) {
 			return e.BadRequestError("Only active listings can be boosted.", nil)
 		}
 
-		amount := 0
 		if payload.Source == "credit" {
 			credits := e.Auth.GetInt("boostCredits")
 			if credits <= 0 {
@@ -284,48 +287,79 @@ func RegisterListingRoutes(se *core.ServeEvent, app core.App) {
 			if err := app.Save(e.Auth); err != nil {
 				return e.InternalServerError("Failed to deduct boost credit.", err)
 			}
-		} else {
-			if e.Auth.GetInt("verificationTier") < 1 {
-				return e.ForbiddenError("Tier 1 (Verified Developer) is required to buy a boost.", nil)
+			endsAt := applyBoostRecord(app, rec, e.Auth, payload.Days, "credit", 0)
+			return e.JSON(http.StatusOK, map[string]any{
+				"mode":           "instant",
+				"isBoosted":      true,
+				"boostExpiresAt": endsAt.Format(time.RFC3339),
+				"boostCredits":   e.Auth.GetInt("boostCredits"),
+				"amountPaid":     0,
+			})
+		}
+
+		if e.Auth.GetInt("verificationTier") < 1 {
+			return e.ForbiddenError("Tier 1 (Verified Developer) is required to buy a boost.", nil)
+		}
+		amount := plans.BoostPriceNGN(payload.Days)
+		if ps != nil {
+			ref := "DP-BST-" + security.RandomString(12)
+			initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
+				Email:       e.Auth.Email(),
+				AmountNGN:   amount,
+				Reference:   ref,
+				CallbackURL: callbackURL,
+				Metadata: map[string]any{
+					"kind":      "boost",
+					"userId":    e.Auth.Id,
+					"listingId": rec.Id,
+					"days":      payload.Days,
+				},
+			})
+			if err != nil {
+				return e.BadRequestError("Paystack error: "+err.Error(), nil)
 			}
-			amount = plans.BoostPriceNGN(payload.Days)
+			recordBillingEventWithRef(app, e.Auth.Id, "boost", "", amount, "failed", ref, fmt.Sprintf("Pending %d-day boost for %s", payload.Days, rec.GetString("title")))
+			return e.JSON(http.StatusOK, map[string]any{
+				"mode":             "paystack",
+				"authorizationUrl": initRes.AuthorizationURL,
+				"reference":        initRes.Reference,
+			})
 		}
 
-		now := time.Now()
-		endsAt := now.AddDate(0, 0, payload.Days)
-		rec.Set("isBoosted", true)
-		rec.Set("boostExpiresAt", endsAt)
-		rec.Set("sponsoredLabel", "sponsored")
-		if err := app.SaveNoValidate(rec); err != nil {
-			return e.InternalServerError("Failed to boost listing.", err)
-		}
-
-		boostsCol, _ := app.FindCollectionByNameOrId("boosts")
-		if boostsCol != nil {
-			b := core.NewRecord(boostsCol)
-			b.Set("listing", rec.Id)
-			b.Set("user", e.Auth.Id)
-			b.Set("days", payload.Days)
-			b.Set("source", payload.Source)
-			b.Set("status", "active")
-			b.Set("startsAt", now)
-			b.Set("endsAt", endsAt)
-			b.Set("amountPaid", amount)
-			_ = app.Save(b)
-		}
-
-		if amount > 0 {
-			recordBillingEvent(app, e.Auth.Id, "boost", "", amount, "paid", fmt.Sprintf("Boost %d days for %s", payload.Days, rec.GetString("title")))
-		}
-		createNotification(app, e.Auth.Id, "boost", "Listing boosted", fmt.Sprintf("%q is now sponsored for %d days.", rec.GetString("title"), payload.Days), "/dashboard")
-
+		endsAt := applyBoostRecord(app, rec, e.Auth, payload.Days, "purchase", amount)
+		recordBillingEvent(app, e.Auth.Id, "boost", "", amount, "paid", fmt.Sprintf("Boost %d days for %s", payload.Days, rec.GetString("title")))
 		return e.JSON(http.StatusOK, map[string]any{
+			"mode":           "instant",
 			"isBoosted":      true,
 			"boostExpiresAt": endsAt.Format(time.RFC3339),
 			"boostCredits":   e.Auth.GetInt("boostCredits"),
 			"amountPaid":     amount,
 		})
 	}).Bind(apis.RequireAuth("users"))
+}
+
+func applyBoostRecord(app core.App, rec, user *core.Record, days int, source string, amount int) time.Time {
+	now := time.Now()
+	endsAt := now.AddDate(0, 0, days)
+	rec.Set("isBoosted", true)
+	rec.Set("boostExpiresAt", endsAt)
+	rec.Set("sponsoredLabel", "sponsored")
+	_ = app.SaveNoValidate(rec)
+
+	if boostsCol, err := app.FindCollectionByNameOrId("boosts"); err == nil {
+		b := core.NewRecord(boostsCol)
+		b.Set("listing", rec.Id)
+		b.Set("user", user.Id)
+		b.Set("days", days)
+		b.Set("source", source)
+		b.Set("status", "active")
+		b.Set("startsAt", now)
+		b.Set("endsAt", endsAt)
+		b.Set("amountPaid", amount)
+		_ = app.Save(b)
+	}
+	createNotification(app, user.Id, "boost", "Listing boosted", fmt.Sprintf("%q is now sponsored for %d days.", rec.GetString("title"), days), "/dashboard")
+	return endsAt
 }
 
 func hasListingBadge(rec *core.Record, badge string) bool {

@@ -1,18 +1,24 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/pocketbase/pocketbase/apis"
 	"github.com/pocketbase/pocketbase/core"
+	"github.com/pocketbase/pocketbase/tools/security"
 
+	"dev_plaza/backend/internal/paystack"
 	"dev_plaza/backend/internal/plans"
 )
 
 // RegisterVerificationRoutes handles Tier 1/2 verification applications and
 // per-listing badge applications (Ownership, Build, Demo).
-func RegisterVerificationRoutes(se *core.ServeEvent, app core.App) {
+func RegisterVerificationRoutes(se *core.ServeEvent, app core.App, ps *paystack.Client, frontendURL string) {
+	callbackURL := strings.TrimRight(frontendURL, "/") + "/dashboard/billing/callback"
+
 	se.Router.POST("/api/dev-plaza/verification/apply", func(e *core.RequestEvent) error {
 		var payload struct {
 			Tier               int    `json:"tier"`
@@ -50,15 +56,42 @@ func RegisterVerificationRoutes(se *core.ServeEvent, app core.App) {
 		rec.Set("registrationNumber", payload.RegistrationNumber)
 		rec.Set("documentNote", payload.DocumentNote)
 		rec.Set("notes", payload.Notes)
-		rec.Set("feePaid", true) // dev-mode fee capture
+		rec.Set("feePaid", ps == nil) // paid after Paystack callback when enabled
 		if err := app.Save(rec); err != nil {
 			return e.BadRequestError(err.Error(), nil)
+		}
+
+		if ps != nil && fee > 0 {
+			ref := "DP-VER-" + security.RandomString(12)
+			initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
+				Email:       e.Auth.Email(),
+				AmountNGN:   fee,
+				Reference:   ref,
+				CallbackURL: callbackURL,
+				Metadata: map[string]any{
+					"kind":          "verification",
+					"userId":        e.Auth.Id,
+					"applicationId": rec.Id,
+					"tier":          payload.Tier,
+				},
+			})
+			if err != nil {
+				return e.BadRequestError("Paystack error: "+err.Error(), nil)
+			}
+			recordBillingEventWithRef(app, e.Auth.Id, "verification", fmt.Sprintf("tier-%d", payload.Tier), fee, "failed", ref, fmt.Sprintf("Pending Tier %d verification fee", payload.Tier))
+			return e.JSON(http.StatusOK, map[string]any{
+				"mode":             "paystack",
+				"id":               rec.Id,
+				"authorizationUrl": initRes.AuthorizationURL,
+				"reference":        initRes.Reference,
+			})
 		}
 
 		recordBillingEvent(app, e.Auth.Id, "verification", fmt.Sprintf("tier-%d", payload.Tier), fee, "paid", fmt.Sprintf("Tier %d verification application fee (dev checkout)", payload.Tier))
 		createNotification(app, e.Auth.Id, "verification", fmt.Sprintf("Tier %d application submitted", payload.Tier), "Our team will review your application and update you shortly.", "/dashboard/verification")
 
 		return e.JSON(http.StatusOK, map[string]any{
+			"mode":    "instant",
 			"id":      rec.Id,
 			"status":  "pending",
 			"feePaid": fee,
