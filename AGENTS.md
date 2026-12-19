@@ -36,3 +36,9 @@ Type checking uses `tsgo` (`@typescript/native-preview`) via `bun run typecheck`
 - Completed features are documented individually in `docs/features/<feature-slug>.md` and indexed in `docs/features/README.md`.
 - Implementation status (**Currently in progress**, **Done**, **Pending**) is tracked in `docs/implementation/status.md`.
 - When finishing a feature: add its feature doc, update `docs/features/README.md`, and move the item to **Done** in `docs/implementation/status.md`.
+
+## Git workflow
+
+- **Commit every completed feature.** Once a feature is implemented, verified, and documented, stage it and commit it.
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>` (e.g. `feat(auth): add email and phone sign-up`), with `feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `test`, `build`, or `ci` types. Add `!` or a `BREAKING CHANGE:` footer for breaking changes.
+- Keep commits feature-sized: do not batch unrelated features into one commit.
