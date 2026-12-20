@@ -18,7 +18,7 @@ Upgrades the single-tab MVP admin console into a full nested **Admin Dashboard**
   - Upgraded `GET /overview` (North Star `weeklyQualifiedConnections`, `revenueByKind`, queue counts, `urgentReports`, `pendingAppeals`).
   - New `GET /analytics?range=7d|30d|90d` (daily activity & revenue buckets + trust metrics).
   - New `GET /verification/{id}/document` (protected inline/download KYC stream with `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `kyc.viewed` audit log).
-  - New `POST /listings/{id}/badges/revoke`, `GET /reports/{id}/context`, `GET /billing`, `GET /boosts`, `GET /links`, `GET /audit`.
+  - New `POST /listings/{id}/badges/revoke`, `GET /reports/{id}/context`, `GET /billing`, `GET /boosts`, `GET /links`, `GET /audit`, and `GET/POST /plans`, `POST /plans/{id}/update`, `DELETE /plans/{id}` (`backend/internal/api/admin_plans.go`).
   - Strict validation, error checks, self-demotion/self-suspension guard, complete boost forfeiture on listing removal, `suspendedReason` cleanup on unsuspend, `planPeriodEnd` assignment, batch lookups (no N+1), and `items: []` on empty lists.
 
 ### Frontend
@@ -27,7 +27,7 @@ Upgrades the single-tab MVP admin console into a full nested **Admin Dashboard**
 - `src/routes/admin.login.tsx` — dedicated `/admin/login` page supporting both `users` (`role === "admin"`) and PocketBase `_superusers` login; `src/components/auth/require-auth.tsx` redirects unauthenticated `/admin*` visits here; linked from `/login`.
 - `src/components/admin/` — `AdminSidebar` (live pending queue badges), `AdminDataTable` (`@tanstack/react-table` v9 + `use-debounce` search + filters + pagination + empty/error/loading states), `ModerationDialog`, `KycPreviewDialog` (inline image/PDF preview + download), `ReportContextDrawer`, `UserEditDialog` (RHF + Zod), and `AuditDiffDrawer`.
 - `src/routes/_app.admin.tsx` — nested sidebar layout shell with breadcrumbs, `UserMenu`, and admin access guard.
-- `src/routes/_app.admin.*.tsx` — `/admin` (overview + Recharts analytics), `/admin/verification`, `/admin/listings`, `/admin/badges`, `/admin/reports`, `/admin/users`, `/admin/billing`, `/admin/links`, and `/admin/audit`.
+- `src/routes/_app.admin.*.tsx` — `/admin` (overview + Recharts analytics), `/admin/verification`, `/admin/listings`, `/admin/badges`, `/admin/reports`, `/admin/users`, `/admin/plans`, `/admin/billing`, `/admin/links`, and `/admin/audit`.
 
 ## Verification
 
