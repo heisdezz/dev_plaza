@@ -31,6 +31,7 @@ const SECTION_LABELS: Record<string, string> = {
   badges: 'Badges',
   reports: 'Reports & appeals',
   users: 'Users',
+  plans: 'Plans',
   billing: 'Billing & boosts',
   links: 'Link health',
   audit: 'Audit log',

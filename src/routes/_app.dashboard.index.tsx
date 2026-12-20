@@ -78,7 +78,7 @@ import {
   getPocketBaseClient,
   getPocketBaseErrorMessage,
 } from '@/lib/pocketbase'
-import { PLANS, formatNgn, type PlanId } from '@/lib/trust'
+import { formatNgn, getPlanSpec, usePlansQuery, type PlanId } from '@/lib/trust'
 import { useAuthStore } from '@/stores/auth-store'
 
 export const Route = createFileRoute('/_app/dashboard/')({
@@ -107,7 +107,8 @@ function MyListingsPage() {
 
   const plan = (asString(record?.plan) || 'free') as PlanId
   const planStatus = asString(record?.planStatus) || 'active'
-  const spec = PLANS[plan] ?? PLANS.free
+  const plansQuery = usePlansQuery()
+  const spec = getPlanSpec(plansQuery.data?.plans, plan)
   const boostCredits = typeof record?.boostCredits === 'number' ? record.boostCredits : 0
 
   const [boostTarget, setBoostTarget] = useState<RecordModel | null>(null)

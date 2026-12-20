@@ -9,6 +9,7 @@ import {
   HistoryIcon,
   LayersIcon,
   Link2Icon,
+  PackageIcon,
   ShieldCheckIcon,
   ShieldIcon,
   StoreIcon,
@@ -90,6 +91,7 @@ export function AdminSidebar() {
       label: 'Operations',
       items: [
         { title: 'Users', to: '/admin/users', icon: UsersIcon, exact: false, count: 0 },
+        { title: 'Plans', to: '/admin/plans', icon: PackageIcon, exact: false, count: 0 },
         { title: 'Billing & boosts', to: '/admin/billing', icon: CreditCardIcon, exact: false, count: 0 },
         { title: 'Link health', to: '/admin/links', icon: Link2Icon, exact: false, count: 0 },
       ],

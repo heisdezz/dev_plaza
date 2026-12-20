@@ -26,7 +26,13 @@ import {
 import { api } from '@/lib/api'
 import { asString } from '@/lib/listings'
 import { getPocketBaseClient } from '@/lib/pocketbase'
-import { PLANS, formatNgn, type PlanId } from '@/lib/trust'
+import {
+  DEFAULT_PLAN_LIST,
+  formatNgn,
+  getPlanSpec,
+  usePlansQuery,
+  type PlanId,
+} from '@/lib/trust'
 import { useAuthStore } from '@/stores/auth-store'
 
 export const Route = createFileRoute('/_app/dashboard/billing')({
@@ -42,6 +48,12 @@ function BillingPage() {
   const periodEnd = asString(record?.planPeriodEnd)
   const boostCredits = typeof record?.boostCredits === 'number' ? record.boostCredits : 0
   const tier = typeof record?.verificationTier === 'number' ? record.verificationTier : 0
+
+  const plansQuery = usePlansQuery()
+  const availablePlans =
+    plansQuery.data?.plans && plansQuery.data.plans.length > 0
+      ? plansQuery.data.plans
+      : DEFAULT_PLAN_LIST
 
   const eventsQuery = useQuery({
     queryKey: ['billing-events', record?.id],
@@ -71,7 +83,7 @@ function BillingPage() {
         return
       }
       await refreshAuth()
-      toast.success(`Switched to ${PLANS[planId].name} plan.`)
+      toast.success(`Switched to ${getPlanSpec(availablePlans, planId).name} plan.`)
     },
     onError: (err) => {
       const msg = isAxiosError(err)
@@ -138,8 +150,8 @@ function BillingPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {(['free', 'pro', 'studio'] as const).map((id) => {
-          const spec = PLANS[id]
+        {availablePlans.map((spec) => {
+          const id = spec.id
           const isCurrent = plan === id
           const locked = tier < spec.requiredTier
           return (
@@ -154,7 +166,7 @@ function BillingPage() {
                   <span className="text-xs font-normal text-muted-foreground"> / mo</span>
                 </div>
                 <CardDescription className="text-xs">
-                  Requires Tier {spec.requiredTier} verification
+                  {spec.description || `Requires Tier ${spec.requiredTier} verification`}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
@@ -164,6 +176,7 @@ function BillingPage() {
                   `${spec.expiryDays}-day listing duration`,
                   `${spec.monthlyCredits} boost credits / month`,
                   `${spec.teamSeats} team ${spec.teamSeats === 1 ? 'seat' : 'seats'}`,
+                  ...(spec.features ?? []),
                 ].map((line) => (
                   <p key={line} className="flex items-center gap-2">
                     <CheckIcon className="size-3.5 text-emerald-500" />

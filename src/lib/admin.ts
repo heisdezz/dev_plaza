@@ -196,6 +196,27 @@ export interface AdminReportContext {
   }
 }
 
+export interface AdminPlanItem {
+  id: string
+  slug: string
+  name: string
+  description: string
+  activeLimit: number
+  maxImages: number
+  expiryDays: number
+  monthlyCredits: number
+  teamSeats: number
+  requiredTier: number
+  monthlyPriceNgn: number
+  features: string[]
+  isActive: boolean
+  isDefault: boolean
+  sortOrder: number
+  subscribers: number
+  created: string
+  updated: string
+}
+
 export interface AdminUserItem {
   id: string
   email: string
@@ -203,7 +224,7 @@ export interface AdminUserItem {
   role: 'user' | 'admin'
   verificationTier: number
   verificationExpiresAt: string
-  plan: 'free' | 'pro' | 'studio'
+  plan: string
   planStatus: string
   planPeriodEnd: string
   boostCredits: number

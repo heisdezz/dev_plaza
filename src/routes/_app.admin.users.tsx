@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  type AdminPlanItem,
   type AdminUserItem,
   type PaginatedResponse,
   extractApiError,
@@ -50,6 +51,17 @@ function AdminUsersPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState<AdminUserItem | null>(null)
+
+  const plansQuery = useQuery({
+    queryKey: ['admin', 'plans', 'options'],
+    staleTime: 30_000,
+    queryFn: async () =>
+      (
+        await api.get<PaginatedResponse<AdminPlanItem>>('/api/dev-plaza/admin/plans', {
+          params: { perPage: 100 },
+        })
+      ).data.items,
+  })
 
   const query = useQuery({
     queryKey: ['admin', 'users', search],
@@ -215,9 +227,19 @@ function AdminUsersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All plans</SelectItem>
-                <SelectItem value="free">Free</SelectItem>
-                <SelectItem value="pro">Pro</SelectItem>
-                <SelectItem value="studio">Studio</SelectItem>
+                {(plansQuery.data ?? []).length > 0
+                  ? plansQuery.data!.map((p) => (
+                      <SelectItem key={p.slug} value={p.slug}>
+                        {p.name}
+                      </SelectItem>
+                    ))
+                  : (
+                    <>
+                      <SelectItem value="free">Free</SelectItem>
+                      <SelectItem value="pro">Pro</SelectItem>
+                      <SelectItem value="studio">Studio</SelectItem>
+                    </>
+                  )}
               </SelectContent>
             </Select>
             <Select

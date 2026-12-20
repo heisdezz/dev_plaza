@@ -35,6 +35,7 @@ import { Route as AppAdminBadgesRouteImport } from './routes/_app.admin.badges'
 import { Route as AppAdminBillingRouteImport } from './routes/_app.admin.billing'
 import { Route as AppAdminLinksRouteImport } from './routes/_app.admin.links'
 import { Route as AppAdminListingsRouteImport } from './routes/_app.admin.listings'
+import { Route as AppAdminPlansRouteImport } from './routes/_app.admin.plans'
 import { Route as AppAdminReportsRouteImport } from './routes/_app.admin.reports'
 import { Route as AppAdminUsersRouteImport } from './routes/_app.admin.users'
 import { Route as AppAdminVerificationRouteImport } from './routes/_app.admin.verification'
@@ -178,6 +179,11 @@ const AppAdminListingsRoute = AppAdminListingsRouteImport.update({
   path: '/listings',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppAdminPlansRoute = AppAdminPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => AppAdminRoute,
+} as any)
 const AppAdminReportsRoute = AppAdminReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/admin/billing': typeof AppAdminBillingRoute
   '/admin/links': typeof AppAdminLinksRoute
   '/admin/listings': typeof AppAdminListingsRoute
+  '/admin/plans': typeof AppAdminPlansRoute
   '/admin/reports': typeof AppAdminReportsRoute
   '/admin/users': typeof AppAdminUsersRoute
   '/admin/verification': typeof AppAdminVerificationRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/admin/billing': typeof AppAdminBillingRoute
   '/admin/links': typeof AppAdminLinksRoute
   '/admin/listings': typeof AppAdminListingsRoute
+  '/admin/plans': typeof AppAdminPlansRoute
   '/admin/reports': typeof AppAdminReportsRoute
   '/admin/users': typeof AppAdminUsersRoute
   '/admin/verification': typeof AppAdminVerificationRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/_app/admin/billing': typeof AppAdminBillingRoute
   '/_app/admin/links': typeof AppAdminLinksRoute
   '/_app/admin/listings': typeof AppAdminListingsRoute
+  '/_app/admin/plans': typeof AppAdminPlansRoute
   '/_app/admin/reports': typeof AppAdminReportsRoute
   '/_app/admin/users': typeof AppAdminUsersRoute
   '/_app/admin/verification': typeof AppAdminVerificationRoute
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/admin/billing'
     | '/admin/links'
     | '/admin/listings'
+    | '/admin/plans'
     | '/admin/reports'
     | '/admin/users'
     | '/admin/verification'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/admin/billing'
     | '/admin/links'
     | '/admin/listings'
+    | '/admin/plans'
     | '/admin/reports'
     | '/admin/users'
     | '/admin/verification'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/_app/admin/billing'
     | '/_app/admin/links'
     | '/_app/admin/listings'
+    | '/_app/admin/plans'
     | '/_app/admin/reports'
     | '/_app/admin/users'
     | '/_app/admin/verification'
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminListingsRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/admin/plans': {
+      id: '/_app/admin/plans'
+      path: '/plans'
+      fullPath: '/admin/plans'
+      preLoaderRoute: typeof AppAdminPlansRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
     '/_app/admin/reports': {
       id: '/_app/admin/reports'
       path: '/reports'
@@ -785,6 +804,7 @@ interface AppAdminRouteChildren {
   AppAdminBillingRoute: typeof AppAdminBillingRoute
   AppAdminLinksRoute: typeof AppAdminLinksRoute
   AppAdminListingsRoute: typeof AppAdminListingsRoute
+  AppAdminPlansRoute: typeof AppAdminPlansRoute
   AppAdminReportsRoute: typeof AppAdminReportsRoute
   AppAdminUsersRoute: typeof AppAdminUsersRoute
   AppAdminVerificationRoute: typeof AppAdminVerificationRoute
@@ -797,6 +817,7 @@ const AppAdminRouteChildren: AppAdminRouteChildren = {
   AppAdminBillingRoute: AppAdminBillingRoute,
   AppAdminLinksRoute: AppAdminLinksRoute,
   AppAdminListingsRoute: AppAdminListingsRoute,
+  AppAdminPlansRoute: AppAdminPlansRoute,
   AppAdminReportsRoute: AppAdminReportsRoute,
   AppAdminUsersRoute: AppAdminUsersRoute,
   AppAdminVerificationRoute: AppAdminVerificationRoute,

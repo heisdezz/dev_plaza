@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -22,7 +23,9 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import type { AdminUserItem } from '@/lib/admin'
+import type { AdminPlanItem, AdminUserItem, PaginatedResponse } from '@/lib/admin'
+import { api } from '@/lib/api'
+import { DEFAULT_PLAN_LIST } from '@/lib/trust'
 import { userEditSchema, type UserEditValues } from '@/lib/validations/admin'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -41,6 +44,20 @@ export function UserEditDialog({
 }) {
   const currentUserId = useAuthStore((s) => s.record?.id)
   const isSelf = Boolean(user && currentUserId === user.id)
+
+  const plansQuery = useQuery({
+    queryKey: ['admin', 'plans', 'options'],
+    enabled: open,
+    staleTime: 30_000,
+    queryFn: async () =>
+      (await api.get<PaginatedResponse<AdminPlanItem>>('/api/dev-plaza/admin/plans', {
+        params: { perPage: 100 },
+      })).data.items,
+  })
+  const planOptions =
+    plansQuery.data && plansQuery.data.length > 0
+      ? plansQuery.data.map((p) => ({ slug: p.slug, name: p.name, isActive: p.isActive }))
+      : DEFAULT_PLAN_LIST.map((p) => ({ slug: p.id, name: p.name, isActive: true }))
 
   const form = useForm<UserEditValues>({
     resolver: zodResolver(userEditSchema) as never,
@@ -150,9 +167,12 @@ export function UserEditDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="free">Free</SelectItem>
-                      <SelectItem value="pro">Pro</SelectItem>
-                      <SelectItem value="studio">Studio</SelectItem>
+                      {planOptions.map((opt) => (
+                        <SelectItem key={opt.slug} value={opt.slug}>
+                          {opt.name}
+                          {!opt.isActive ? ' (inactive)' : ''}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}

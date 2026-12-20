@@ -39,7 +39,7 @@ import {
   getPocketBaseClient,
   getPocketBaseErrorMessage,
 } from '@/lib/pocketbase'
-import { PLANS, type PlanId } from '@/lib/trust'
+import { getPlanSpec, usePlansQuery, type PlanId } from '@/lib/trust'
 import {
   LISTING_DEFAULTS,
   listingSchema,
@@ -97,7 +97,8 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
   const record = useAuthStore((state) => state.record)
   const sellerId = record?.id
   const planId = (asString(record?.plan) || 'free') as PlanId
-  const planSpec = PLANS[planId] ?? PLANS.free
+  const plansQuery = usePlansQuery()
+  const planSpec = getPlanSpec(plansQuery.data?.plans, planId)
   const [images, setImages] = useState<File[]>([])
 
   // Track active/in-review slots against the seller's plan limit (excluding current listing on edit)

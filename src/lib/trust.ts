@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
+import { api } from '@/lib/api'
 
-export type PlanId = 'free' | 'pro' | 'studio'
+export type PlanId = string
 
 export interface PlanSpec {
   id: PlanId
   name: string
+  description?: string
   activeLimit: number
   maxImages: number
   expiryDays: number
@@ -12,9 +15,13 @@ export interface PlanSpec {
   teamSeats: number
   requiredTier: number
   monthlyPriceNgn: number
+  features?: string[]
+  isActive?: boolean
+  isDefault?: boolean
+  sortOrder?: number
 }
 
-export const PLANS: Record<PlanId, PlanSpec> = {
+export const PLANS: Record<string, PlanSpec> = {
   free: {
     id: 'free',
     name: 'Free',
@@ -48,6 +55,29 @@ export const PLANS: Record<PlanId, PlanSpec> = {
     requiredTier: 2,
     monthlyPriceNgn: 45000,
   },
+}
+
+export const DEFAULT_PLAN_LIST: PlanSpec[] = [PLANS.free, PLANS.pro, PLANS.studio]
+
+export function usePlansQuery() {
+  return useQuery({
+    queryKey: ['public-plans'],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await api.get<{
+        plans: PlanSpec[]
+        boostPrices: Record<string, number>
+        verificationFees: Record<string, number>
+        paystackEnabled: boolean
+      }>('/api/dev-plaza/plans')
+      return data
+    },
+  })
+}
+
+export function getPlanSpec(plans: PlanSpec[] | undefined, slug: string): PlanSpec {
+  const list = plans && plans.length > 0 ? plans : DEFAULT_PLAN_LIST
+  return list.find((p) => p.id === slug) ?? list.find((p) => p.isDefault) ?? PLANS[slug] ?? PLANS.free
 }
 
 export const VERIFICATION_TIER_LABELS: Record<number, string> = {
