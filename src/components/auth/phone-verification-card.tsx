@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { Loader2Icon, PhoneIcon, ShieldCheckIcon } from 'lucide-react'
+import { isValidPhoneNumber } from 'react-phone-number-input'
 import { toast } from 'sonner'
 import { Badge } from '@/components/reui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,12 +19,12 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from '@/components/ui/input-otp'
+import { PhoneInput } from '@/components/ui/phone-input'
 import { api } from '@/lib/api'
 import { getPocketBaseClient } from '@/lib/pocketbase'
 import { useAuthStore } from '@/stores/auth-store'
@@ -207,12 +208,12 @@ export function PhoneVerificationCard() {
             <FieldGroup>
               <Field data-invalid={requestOtp.isError}>
                 <FieldLabel htmlFor="phone">Phone number</FieldLabel>
-                <Input
+                <PhoneInput
                   id="phone"
-                  type="tel"
-                  placeholder="+2348012345678"
+                  autoComplete="tel"
+                  placeholder="801 234 5678"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
+                  onChange={setPhone}
                   aria-invalid={requestOtp.isError}
                 />
                 {requestOtp.isError && (
@@ -224,7 +225,7 @@ export function PhoneVerificationCard() {
               <Button
                 type="submit"
                 className="w-fit"
-                disabled={requestOtp.isPending || phone.trim().length < 7}
+                disabled={requestOtp.isPending || !isValidPhoneNumber(phone)}
               >
                 {requestOtp.isPending && (
                   <Loader2Icon className="animate-spin" />

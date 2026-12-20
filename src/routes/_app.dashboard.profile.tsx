@@ -21,6 +21,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { LocationInput } from '@/components/ui/location-input'
 import {
   Select,
   SelectContent,
@@ -267,12 +268,19 @@ function ProfilePage() {
             </CardHeader>
             <CardContent>
               <FieldGroup>
-                <Field>
+                <Field data-invalid={Boolean(errors.location)}>
                   <FieldLabel htmlFor="location">Location</FieldLabel>
-                  <Input
-                    id="location"
-                    placeholder="Lagos, Nigeria"
-                    {...register('location')}
+                  <Controller
+                    control={control}
+                    name="location"
+                    render={({ field }) => (
+                      <LocationInput
+                        id="location"
+                        value={field.value}
+                        onChange={field.onChange}
+                        aria-invalid={Boolean(errors.location)}
+                      />
+                    )}
                   />
                   <FieldError errors={[errors.location]} />
                 </Field>

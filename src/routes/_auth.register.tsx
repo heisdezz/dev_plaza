@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Loader2Icon } from 'lucide-react'
@@ -18,6 +18,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { PhoneInput } from '@/components/ui/phone-input'
 import {
   getPocketBaseClient,
   getPocketBaseErrorMessage,
@@ -32,6 +33,7 @@ function RegisterPage() {
   const navigate = useNavigate()
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -93,13 +95,20 @@ function RegisterPage() {
             </Field>
             <Field data-invalid={Boolean(errors.phone)}>
               <FieldLabel htmlFor="phone">Phone</FieldLabel>
-              <Input
-                id="phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder="+2348012345678"
-                aria-invalid={Boolean(errors.phone)}
-                {...register('phone')}
+              <Controller
+                name="phone"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    id="phone"
+                    autoComplete="tel"
+                    placeholder="801 234 5678"
+                    aria-invalid={Boolean(errors.phone)}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
               />
               <FieldError errors={[errors.phone]} />
             </Field>

@@ -1,13 +1,13 @@
+import { isValidPhoneNumber } from 'react-phone-number-input'
 import { z } from 'zod'
-
-export const PHONE_PATTERN = /^\+?[0-9]{7,15}$/
 
 export const emailField = z.email('Enter a valid email address')
 
 export const phoneField = z
   .string()
   .trim()
-  .regex(PHONE_PATTERN, 'Enter a valid phone number (e.g. +2348012345678)')
+  .min(1, 'Phone number is required')
+  .refine(isValidPhoneNumber, 'Enter a valid phone number')
 
 export const passwordField = z
   .string()
