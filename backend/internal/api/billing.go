@@ -26,7 +26,7 @@ func RegisterBillingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 
 	se.Router.GET("/api/dev-plaza/plans", func(e *core.RequestEvent) error {
 		return e.JSON(http.StatusOK, map[string]any{
-			"plans": []plans.Spec{plans.All["free"], plans.All["pro"], plans.All["studio"]},
+			"plans": plans.LoadActive(app),
 			"boostPrices": map[string]int{
 				"7":  plans.BoostPriceNGN(7),
 				"14": plans.BoostPriceNGN(14),
@@ -50,9 +50,9 @@ func RegisterBillingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 		if err := e.BindBody(&payload); err != nil {
 			return e.BadRequestError("Invalid request body.", err)
 		}
-		spec, ok := plans.All[payload.Plan]
-		if !ok {
-			return e.BadRequestError("Unknown plan.", nil)
+		spec, ok := plans.FindBySlug(app, payload.Plan)
+		if !ok || !spec.IsActive {
+			return e.BadRequestError("Unknown or inactive plan.", nil)
 		}
 		if e.Auth.GetInt("verificationTier") < spec.RequiredTier {
 			return e.ForbiddenError(
@@ -183,7 +183,7 @@ func RegisterBillingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 		if err := app.Save(e.Auth); err != nil {
 			return e.InternalServerError("Failed to update billing status.", err)
 		}
-		spec := plans.Get(e.Auth.GetString("plan"))
+		spec := plans.GetFromApp(app, e.Auth.GetString("plan"))
 		recordBillingEvent(app, e.Auth.Id, "subscription", spec.ID, spec.MonthlyPriceNGN, "failed", "Renewal payment failed — 7-day grace period started")
 		createNotification(app, e.Auth.Id, "billing", "Renewal payment failed", "You have a 7-day grace period before your account drops to Free entitlements.", "/dashboard/billing")
 		return e.JSON(http.StatusOK, map[string]any{
@@ -235,7 +235,7 @@ func fulfillPaystackTransaction(app core.App, vr paystack.VerifyResponse) (map[s
 	switch kind {
 	case "subscription":
 		planID, _ := meta["plan"].(string)
-		spec, ok := plans.All[planID]
+		spec, ok := plans.FindBySlug(app, planID)
 		if !ok {
 			return nil, fmt.Errorf("unknown plan in transaction metadata")
 		}

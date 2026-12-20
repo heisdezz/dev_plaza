@@ -44,6 +44,8 @@ func RegisterAdminRoutes(se *core.ServeEvent, app core.App) {
 	group := se.Router.Group("/api/dev-plaza/admin")
 	group.Bind(requireAdmin())
 
+	registerAdminPlanRoutes(group, app)
+
 	// Overview KPIs + North Star + queue counts
 	group.GET("/overview", func(e *core.RequestEvent) error {
 		users, _ := app.FindAllRecords("users")
@@ -585,9 +587,9 @@ func RegisterAdminRoutes(se *core.ServeEvent, app core.App) {
 			rec.Set("status", "active")
 			rec.Set("flaggedReason", "")
 			if rec.GetDateTime("expiresAt").IsZero() {
-				spec := plans.Get("free")
+				spec := plans.GetFromApp(app, "free")
 				if u, err := app.FindRecordById("users", rec.GetString("seller")); err == nil {
-					spec = plans.Get(u.GetString("plan"))
+					spec = plans.GetFromApp(app, u.GetString("plan"))
 				}
 				rec.Set("expiresAt", time.Now().AddDate(0, 0, spec.ExpiryDays))
 			}
@@ -1220,8 +1222,15 @@ func RegisterAdminRoutes(se *core.ServeEvent, app core.App) {
 				return e.BadRequestError("You cannot remove your own admin role.", nil)
 			}
 		}
-		if payload.Plan != nil && !isValidEnum(*payload.Plan, "free", "pro", "studio") {
-			return e.BadRequestError("Plan must be free, pro, or studio.", nil)
+		var targetPlanSpec plans.Spec
+		hasTargetPlan := false
+		if payload.Plan != nil {
+			spec, ok := plans.FindBySlug(app, *payload.Plan)
+			if !ok {
+				return e.BadRequestError("Unknown plan slug.", nil)
+			}
+			targetPlanSpec = spec
+			hasTargetPlan = true
 		}
 		if payload.BoostCredits != nil && *payload.BoostCredits < 0 {
 			return e.BadRequestError("Boost credits cannot be negative.", nil)
@@ -1251,10 +1260,10 @@ func RegisterAdminRoutes(se *core.ServeEvent, app core.App) {
 		if payload.Role != nil {
 			u.Set("role", *payload.Role)
 		}
-		if payload.Plan != nil {
-			u.Set("plan", *payload.Plan)
+		if hasTargetPlan {
+			u.Set("plan", targetPlanSpec.ID)
 			u.Set("planStatus", "active")
-			if *payload.Plan == "free" {
+			if targetPlanSpec.MonthlyPriceNGN == 0 && targetPlanSpec.IsDefault {
 				u.Set("planPeriodEnd", "")
 			} else if payload.PlanPeriodEnd != nil && *payload.PlanPeriodEnd != "" {
 				if parsed, parseErr := time.Parse(time.RFC3339, *payload.PlanPeriodEnd); parseErr == nil {

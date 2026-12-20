@@ -125,7 +125,7 @@ func RegisterListingHooks(app core.App) {
 						"status": validation.NewError("account_suspended", "Your account is suspended and cannot publish listings."),
 					}
 				}
-				spec := plans.Get(seller.GetString("plan"))
+				spec := plans.GetFromApp(app, seller.GetString("plan"))
 				countedListings, err := app.FindRecordsByFilter(
 					"listings",
 					"seller = {:seller} && (status = 'active' || status = 'in_review') && id != {:id}",
@@ -249,7 +249,7 @@ func RegisterListingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 		if rec.GetString("status") == "removed" {
 			return e.BadRequestError("Removed listings cannot be renewed.", nil)
 		}
-		spec := plans.Get(e.Auth.GetString("plan"))
+		spec := plans.GetFromApp(app, e.Auth.GetString("plan"))
 		rec.Set("status", "active")
 		rec.Set("expiresAt", time.Now().AddDate(0, 0, spec.ExpiryDays))
 		if err := app.Save(rec); err != nil {
