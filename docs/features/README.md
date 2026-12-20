@@ -17,6 +17,7 @@ Each completed feature in **Dev Plaza** has its own document in this folder. A f
 | Verification Tiers, Badges & Reporting | Basic/Tier 1/Tier 2 verification, listing check badges, reputation summary, and report/takedown dialog | Done | [verification-and-trust.md](./verification-and-trust.md) |
 | Monetization, Boosts & Seller Analytics | Free/Pro/Studio plans, verification gating, boosts, renewal/expiry, 7-day grace period, and dashboard KPIs | Done | [monetization-and-billing.md](./monetization-and-billing.md) |
 | Admin Console & Policy Pages | Role-gated `/admin` queues & analytics, all 6 policy/legal pages, and idempotent dev seed data | Done | [admin-and-policies.md](./admin-and-policies.md) |
+| Admin Dashboard & Security Hardening | Nested `/admin/*` sidebar dashboard, `/admin/login` (admin & superuser), privileged-field security hooks, audit logs, TanStack Table queues, Recharts analytics, KYC inline preview, billing/boosts/link-health views | Done | [admin-dashboard.md](./admin-dashboard.md) |
 
 ## Adding a new feature doc
 

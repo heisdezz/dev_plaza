@@ -1,6 +1,6 @@
 # Admin Dashboard — Implementation Plan
 
-- **Status:** Planned (documentation first — implementation not started)
+- **Status:** Done (implemented 2026-12-20 — see [`../features/admin-dashboard.md`](../features/admin-dashboard.md))
 - **Date:** 2026-12-20
 - **Scope:** Backend, Frontend, Database / Migrations, Security
 - **Related docs:** [`../../PRODUCT.md`](../../PRODUCT.md) (§6.1, §8.3, §9, §10.4, §12, §13), [`../features/admin-and-policies.md`](../features/admin-and-policies.md), [`../architecture.md`](../architecture.md)

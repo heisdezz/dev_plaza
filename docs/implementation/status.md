@@ -6,7 +6,7 @@
 
 ## Currently in progress
 
-- **Admin Dashboard upgrade & security hardening** — documentation complete ([admin-dashboard.md](./admin-dashboard.md)); implementation not started yet (replaces single-tab `/admin` MVP console with nested `/admin/*` sidebar shell, TanStack Table queues, audit logs, billing/links/analytics views, and privileged-field protection hooks).
+_No features are currently in progress._
 
 ---
 
@@ -14,6 +14,7 @@
 
 | Area | Item | Completed | Feature doc |
 | :--- | :--- | :--- | :--- |
+| Admin & Policies | Admin Dashboard upgrade (`/admin/*` nested sidebar, `/admin/login`, TanStack Table queues, Recharts analytics, KYC inline preview, billing/boosts/links/audit views, privileged-field security hooks) | 2026-12-20 | [admin-dashboard.md](../features/admin-dashboard.md) |
 | Foundation | App scaffold & shared config (TanStack Start frontend, PocketBase Go backend, `app.config.json`, `GET /api/app-info`, starter health-check page) | 2026-12-19 | [app-scaffold.md](../features/app-scaffold.md) |
 | Frontend | UI stack & libraries (shadcn/ui + ReUI, TanStack Query, axios, zustand, react-hook-form + zod, sonner, TanStack Table, date-fns, use-debounce, `tsgo` typecheck) and engineering rules in `AGENTS.md` | 2026-12-19 | [ui-stack.md](../features/ui-stack.md) |
 | Accounts & Profiles | Email and phone sign-up / authentication (PocketBase auth collections & flows) | 2026-12-19 | [auth.md](../features/auth.md) |
