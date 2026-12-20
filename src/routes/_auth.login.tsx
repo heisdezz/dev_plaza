@@ -117,6 +117,14 @@ function LoginPage() {
                 Create an account
               </Link>
             </p>
+            <p className="text-center text-xs text-muted-foreground">
+              <Link
+                to="/admin/login"
+                className="underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Admin sign in
+              </Link>
+            </p>
           </FieldGroup>
         </form>
       </CardContent>

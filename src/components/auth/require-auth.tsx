@@ -24,7 +24,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     redirected.current = true
 
     const current = window.location.pathname + window.location.search
-    if (current.startsWith('/login')) {
+    if (current.startsWith('/login') || current.startsWith('/admin/login')) {
+      return
+    }
+
+    if (current.startsWith('/admin')) {
+      void navigate({
+        to: '/admin/login',
+        search: { redirect: current },
+        replace: true,
+      })
       return
     }
 

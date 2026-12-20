@@ -24,11 +24,12 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { appConfig } from '@/config/app'
+import { isAdminRecord } from '@/lib/admin'
 import { useAuthStore } from '@/stores/auth-store'
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const role = useAuthStore((state) => state.record?.role)
+  const record = useAuthStore((state) => state.record)
 
   const navGroups = [
     {
@@ -60,7 +61,7 @@ export function AppSidebar() {
         { title: 'Account', to: '/dashboard/account', icon: SettingsIcon, exact: false },
       ],
     },
-    ...(role === 'admin'
+    ...(isAdminRecord(record)
       ? [
           {
             label: 'Moderation',

@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { appConfig } from '@/config/app'
+import { isAdminRecord } from '@/lib/admin'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import { BellIcon } from 'lucide-react'
 
 export function PublicNavbar() {
   const isValid = useAuthStore((state) => state.isValid)
-  const role = useAuthStore((state) => state.record?.role)
+  const record = useAuthStore((state) => state.record)
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -61,7 +62,7 @@ export function PublicNavbar() {
               >
                 <BellIcon />
               </Button>
-              {role === 'admin' && (
+              {isAdminRecord(record) && (
                 <Button variant="ghost" size="sm" render={<Link to="/admin" />}>
                   Admin
                 </Button>
