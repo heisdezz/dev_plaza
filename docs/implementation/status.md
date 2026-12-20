@@ -1,12 +1,12 @@
 # Implementation Status
 
-**Last updated:** 2026-12-19  
+**Last updated:** 2026-12-20  
 **Product spec:** [`../../PRODUCT.md`](../../PRODUCT.md)  
 **Feature docs:** [`../features/README.md`](../features/README.md)
 
 ## Currently in progress
 
-_No features are currently in progress — MVP Phase 1 is complete (with dev-mode providers for SMS, email, KYC upload, and Dev Plaza fee checkout)._
+- **Admin Dashboard upgrade & security hardening** — documentation complete ([admin-dashboard.md](./admin-dashboard.md)); implementation not started yet (replaces single-tab `/admin` MVP console with nested `/admin/*` sidebar shell, TanStack Table queues, audit logs, billing/links/analytics views, and privileged-field protection hooks).
 
 ---
 

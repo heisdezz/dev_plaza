@@ -5,6 +5,7 @@ This folder tracks the build status of **Dev Plaza** against [`../../PRODUCT.md`
 ## Files
 
 - [status.md](./status.md) — single-source-of-truth tracker for Done, In Progress, Pending (MVP and Later), and MVP release criteria.
+- [admin-dashboard.md](./admin-dashboard.md) — implementation plan & security hardening spec for upgrading the MVP `/admin` console into a full nested Admin Dashboard (`/admin/*`).
 
 ## Status definitions
 
