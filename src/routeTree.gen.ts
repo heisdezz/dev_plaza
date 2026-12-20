@@ -21,6 +21,7 @@ import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth.verify-email'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as DevelopersIdRouteImport } from './routes/developers.$id'
 import { Route as ListingsIndexRouteImport } from './routes/listings.index'
 import { Route as ListingsIdRouteImport } from './routes/listings.$id'
@@ -28,6 +29,15 @@ import { Route as PoliciesAcceptableUseRouteImport } from './routes/policies.acc
 import { Route as PoliciesOwnershipRouteImport } from './routes/policies.ownership'
 import { Route as PoliciesPaymentDisclaimerRouteImport } from './routes/policies.payment-disclaimer'
 import { Route as PoliciesTakedownRouteImport } from './routes/policies.takedown'
+import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
+import { Route as AppAdminAuditRouteImport } from './routes/_app.admin.audit'
+import { Route as AppAdminBadgesRouteImport } from './routes/_app.admin.badges'
+import { Route as AppAdminBillingRouteImport } from './routes/_app.admin.billing'
+import { Route as AppAdminLinksRouteImport } from './routes/_app.admin.links'
+import { Route as AppAdminListingsRouteImport } from './routes/_app.admin.listings'
+import { Route as AppAdminReportsRouteImport } from './routes/_app.admin.reports'
+import { Route as AppAdminUsersRouteImport } from './routes/_app.admin.users'
+import { Route as AppAdminVerificationRouteImport } from './routes/_app.admin.verification'
 import { Route as AppDashboardIndexRouteImport } from './routes/_app.dashboard.index'
 import { Route as AppDashboardAccountRouteImport } from './routes/_app.dashboard.account'
 import { Route as AppDashboardBillingRouteImport } from './routes/_app.dashboard.billing'
@@ -97,6 +107,11 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => AuthRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevelopersIdRoute = DevelopersIdRouteImport.update({
   id: '/developers/$id',
   path: '/developers/$id',
@@ -132,6 +147,51 @@ const PoliciesTakedownRoute = PoliciesTakedownRouteImport.update({
   id: '/policies/takedown',
   path: '/policies/takedown',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminAuditRoute = AppAdminAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminBadgesRoute = AppAdminBadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminBillingRoute = AppAdminBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminLinksRoute = AppAdminLinksRouteImport.update({
+  id: '/links',
+  path: '/links',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminListingsRoute = AppAdminListingsRouteImport.update({
+  id: '/listings',
+  path: '/listings',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminReportsRoute = AppAdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminVerificationRoute = AppAdminVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => AppAdminRoute,
 } as any)
 const AppDashboardIndexRoute = AppDashboardIndexRouteImport.update({
   id: '/',
@@ -191,13 +251,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/admin': typeof AppAdminRoute
+  '/admin': typeof AppAdminRouteWithChildren
   '/dashboard': typeof AppDashboardRouteWithChildren
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
+  '/admin/login': typeof AdminLoginRoute
   '/developers/$id': typeof DevelopersIdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
@@ -205,6 +266,14 @@ export interface FileRoutesByFullPath {
   '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings/': typeof ListingsIndexRoute
+  '/admin/audit': typeof AppAdminAuditRoute
+  '/admin/badges': typeof AppAdminBadgesRoute
+  '/admin/billing': typeof AppAdminBillingRoute
+  '/admin/links': typeof AppAdminLinksRoute
+  '/admin/listings': typeof AppAdminListingsRoute
+  '/admin/reports': typeof AppAdminReportsRoute
+  '/admin/users': typeof AppAdminUsersRoute
+  '/admin/verification': typeof AppAdminVerificationRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
   '/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/dashboard/messages': typeof AppDashboardMessagesRoute
@@ -212,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/dashboard/profile': typeof AppDashboardProfileRoute
   '/dashboard/verification': typeof AppDashboardVerificationRoute
+  '/admin/': typeof AppAdminIndexRoute
   '/dashboard/': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
   '/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
@@ -220,12 +290,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/admin': typeof AppAdminRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
+  '/admin/login': typeof AdminLoginRoute
   '/developers/$id': typeof DevelopersIdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
@@ -233,6 +303,14 @@ export interface FileRoutesByTo {
   '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings': typeof ListingsIndexRoute
+  '/admin/audit': typeof AppAdminAuditRoute
+  '/admin/badges': typeof AppAdminBadgesRoute
+  '/admin/billing': typeof AppAdminBillingRoute
+  '/admin/links': typeof AppAdminLinksRoute
+  '/admin/listings': typeof AppAdminListingsRoute
+  '/admin/reports': typeof AppAdminReportsRoute
+  '/admin/users': typeof AppAdminUsersRoute
+  '/admin/verification': typeof AppAdminVerificationRoute
   '/dashboard/account': typeof AppDashboardAccountRoute
   '/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/dashboard/messages': typeof AppDashboardMessagesRoute
@@ -240,6 +318,7 @@ export interface FileRoutesByTo {
   '/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/dashboard/profile': typeof AppDashboardProfileRoute
   '/dashboard/verification': typeof AppDashboardVerificationRoute
+  '/admin': typeof AppAdminIndexRoute
   '/dashboard': typeof AppDashboardIndexRoute
   '/dashboard/$id/edit': typeof AppDashboardIdEditRoute
   '/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
@@ -251,13 +330,14 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/_app/admin': typeof AppAdminRoute
+  '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRouteWithChildren
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/verify-email': typeof AuthVerifyEmailRoute
+  '/admin/login': typeof AdminLoginRoute
   '/developers/$id': typeof DevelopersIdRoute
   '/listings/$id': typeof ListingsIdRoute
   '/policies/acceptable-use': typeof PoliciesAcceptableUseRoute
@@ -265,6 +345,14 @@ export interface FileRoutesById {
   '/policies/payment-disclaimer': typeof PoliciesPaymentDisclaimerRoute
   '/policies/takedown': typeof PoliciesTakedownRoute
   '/listings/': typeof ListingsIndexRoute
+  '/_app/admin/audit': typeof AppAdminAuditRoute
+  '/_app/admin/badges': typeof AppAdminBadgesRoute
+  '/_app/admin/billing': typeof AppAdminBillingRoute
+  '/_app/admin/links': typeof AppAdminLinksRoute
+  '/_app/admin/listings': typeof AppAdminListingsRoute
+  '/_app/admin/reports': typeof AppAdminReportsRoute
+  '/_app/admin/users': typeof AppAdminUsersRoute
+  '/_app/admin/verification': typeof AppAdminVerificationRoute
   '/_app/dashboard/account': typeof AppDashboardAccountRoute
   '/_app/dashboard/billing': typeof AppDashboardBillingRouteWithChildren
   '/_app/dashboard/messages': typeof AppDashboardMessagesRoute
@@ -272,6 +360,7 @@ export interface FileRoutesById {
   '/_app/dashboard/notifications': typeof AppDashboardNotificationsRoute
   '/_app/dashboard/profile': typeof AppDashboardProfileRoute
   '/_app/dashboard/verification': typeof AppDashboardVerificationRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/dashboard/': typeof AppDashboardIndexRoute
   '/_app/dashboard/$id/edit': typeof AppDashboardIdEditRoute
   '/_app/dashboard/billing/callback': typeof AppDashboardBillingCallbackRoute
@@ -289,6 +378,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/verify-email'
+    | '/admin/login'
     | '/developers/$id'
     | '/listings/$id'
     | '/policies/acceptable-use'
@@ -296,6 +386,14 @@ export interface FileRouteTypes {
     | '/policies/payment-disclaimer'
     | '/policies/takedown'
     | '/listings/'
+    | '/admin/audit'
+    | '/admin/badges'
+    | '/admin/billing'
+    | '/admin/links'
+    | '/admin/listings'
+    | '/admin/reports'
+    | '/admin/users'
+    | '/admin/verification'
     | '/dashboard/account'
     | '/dashboard/billing'
     | '/dashboard/messages'
@@ -303,6 +401,7 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/profile'
     | '/dashboard/verification'
+    | '/admin/'
     | '/dashboard/'
     | '/dashboard/$id/edit'
     | '/dashboard/billing/callback'
@@ -311,12 +410,12 @@ export interface FileRouteTypes {
     | '/'
     | '/privacy'
     | '/terms'
-    | '/admin'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/reset-password'
     | '/verify-email'
+    | '/admin/login'
     | '/developers/$id'
     | '/listings/$id'
     | '/policies/acceptable-use'
@@ -324,6 +423,14 @@ export interface FileRouteTypes {
     | '/policies/payment-disclaimer'
     | '/policies/takedown'
     | '/listings'
+    | '/admin/audit'
+    | '/admin/badges'
+    | '/admin/billing'
+    | '/admin/links'
+    | '/admin/listings'
+    | '/admin/reports'
+    | '/admin/users'
+    | '/admin/verification'
     | '/dashboard/account'
     | '/dashboard/billing'
     | '/dashboard/messages'
@@ -331,6 +438,7 @@ export interface FileRouteTypes {
     | '/dashboard/notifications'
     | '/dashboard/profile'
     | '/dashboard/verification'
+    | '/admin'
     | '/dashboard'
     | '/dashboard/$id/edit'
     | '/dashboard/billing/callback'
@@ -348,6 +456,7 @@ export interface FileRouteTypes {
     | '/_auth/register'
     | '/_auth/reset-password'
     | '/_auth/verify-email'
+    | '/admin/login'
     | '/developers/$id'
     | '/listings/$id'
     | '/policies/acceptable-use'
@@ -355,6 +464,14 @@ export interface FileRouteTypes {
     | '/policies/payment-disclaimer'
     | '/policies/takedown'
     | '/listings/'
+    | '/_app/admin/audit'
+    | '/_app/admin/badges'
+    | '/_app/admin/billing'
+    | '/_app/admin/links'
+    | '/_app/admin/listings'
+    | '/_app/admin/reports'
+    | '/_app/admin/users'
+    | '/_app/admin/verification'
     | '/_app/dashboard/account'
     | '/_app/dashboard/billing'
     | '/_app/dashboard/messages'
@@ -362,6 +479,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard/notifications'
     | '/_app/dashboard/profile'
     | '/_app/dashboard/verification'
+    | '/_app/admin/'
     | '/_app/dashboard/'
     | '/_app/dashboard/$id/edit'
     | '/_app/dashboard/billing/callback'
@@ -373,6 +491,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   DevelopersIdRoute: typeof DevelopersIdRoute
   ListingsIdRoute: typeof ListingsIdRoute
   PoliciesAcceptableUseRoute: typeof PoliciesAcceptableUseRoute
@@ -468,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthVerifyEmailRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/developers/$id': {
       id: '/developers/$id'
       path: '/developers/$id'
@@ -516,6 +642,69 @@ declare module '@tanstack/react-router' {
       fullPath: '/policies/takedown'
       preLoaderRoute: typeof PoliciesTakedownRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/audit': {
+      id: '/_app/admin/audit'
+      path: '/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AppAdminAuditRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/badges': {
+      id: '/_app/admin/badges'
+      path: '/badges'
+      fullPath: '/admin/badges'
+      preLoaderRoute: typeof AppAdminBadgesRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/billing': {
+      id: '/_app/admin/billing'
+      path: '/billing'
+      fullPath: '/admin/billing'
+      preLoaderRoute: typeof AppAdminBillingRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/links': {
+      id: '/_app/admin/links'
+      path: '/links'
+      fullPath: '/admin/links'
+      preLoaderRoute: typeof AppAdminLinksRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/listings': {
+      id: '/_app/admin/listings'
+      path: '/listings'
+      fullPath: '/admin/listings'
+      preLoaderRoute: typeof AppAdminListingsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/reports': {
+      id: '/_app/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AppAdminReportsRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/users': {
+      id: '/_app/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AppAdminUsersRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/verification': {
+      id: '/_app/admin/verification'
+      path: '/verification'
+      fullPath: '/admin/verification'
+      preLoaderRoute: typeof AppAdminVerificationRouteImport
+      parentRoute: typeof AppAdminRoute
     }
     '/_app/dashboard/': {
       id: '/_app/dashboard/'
@@ -590,6 +779,34 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppAdminRouteChildren {
+  AppAdminAuditRoute: typeof AppAdminAuditRoute
+  AppAdminBadgesRoute: typeof AppAdminBadgesRoute
+  AppAdminBillingRoute: typeof AppAdminBillingRoute
+  AppAdminLinksRoute: typeof AppAdminLinksRoute
+  AppAdminListingsRoute: typeof AppAdminListingsRoute
+  AppAdminReportsRoute: typeof AppAdminReportsRoute
+  AppAdminUsersRoute: typeof AppAdminUsersRoute
+  AppAdminVerificationRoute: typeof AppAdminVerificationRoute
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
+}
+
+const AppAdminRouteChildren: AppAdminRouteChildren = {
+  AppAdminAuditRoute: AppAdminAuditRoute,
+  AppAdminBadgesRoute: AppAdminBadgesRoute,
+  AppAdminBillingRoute: AppAdminBillingRoute,
+  AppAdminLinksRoute: AppAdminLinksRoute,
+  AppAdminListingsRoute: AppAdminListingsRoute,
+  AppAdminReportsRoute: AppAdminReportsRoute,
+  AppAdminUsersRoute: AppAdminUsersRoute,
+  AppAdminVerificationRoute: AppAdminVerificationRoute,
+  AppAdminIndexRoute: AppAdminIndexRoute,
+}
+
+const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
+  AppAdminRouteChildren,
+)
+
 interface AppDashboardBillingRouteChildren {
   AppDashboardBillingCallbackRoute: typeof AppDashboardBillingCallbackRoute
 }
@@ -630,12 +847,12 @@ const AppDashboardRouteWithChildren = AppDashboardRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
-  AppAdminRoute: typeof AppAdminRoute
+  AppAdminRoute: typeof AppAdminRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRouteWithChildren
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAdminRoute: AppAdminRoute,
+  AppAdminRoute: AppAdminRouteWithChildren,
   AppDashboardRoute: AppDashboardRouteWithChildren,
 }
 
@@ -665,6 +882,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  AdminLoginRoute: AdminLoginRoute,
   DevelopersIdRoute: DevelopersIdRoute,
   ListingsIdRoute: ListingsIdRoute,
   PoliciesAcceptableUseRoute: PoliciesAcceptableUseRoute,
