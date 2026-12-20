@@ -62,6 +62,9 @@ func RegisterBillingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 		}
 
 		if spec.MonthlyPriceNGN > 0 && ps != nil {
+			if blocked, msg := checkDuplicatePendingCheckout(app, ps, e.Auth.Id, "subscription", spec.ID); blocked {
+				return e.JSON(http.StatusConflict, map[string]any{"message": msg})
+			}
 			ref := "DP-SUB-" + security.RandomString(12)
 			initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
 				Email:       e.Auth.Email(),
@@ -77,7 +80,7 @@ func RegisterBillingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 			if err != nil {
 				return e.BadRequestError("Paystack error: "+err.Error(), nil)
 			}
-			recordBillingEventWithRef(app, e.Auth.Id, "subscription", spec.ID, spec.MonthlyPriceNGN, "failed", ref, fmt.Sprintf("Pending %s plan checkout", spec.Name))
+			recordBillingEventWithRef(app, e.Auth.Id, "subscription", spec.ID, spec.MonthlyPriceNGN, "pending", ref, fmt.Sprintf("Pending %s plan checkout", spec.Name))
 			return e.JSON(http.StatusOK, map[string]any{
 				"mode":             "paystack",
 				"authorizationUrl": initRes.AuthorizationURL,
@@ -281,6 +284,55 @@ func intFromAny(v any) int {
 	default:
 		return 0
 	}
+}
+
+const pendingCheckoutTTL = 30 * time.Minute
+
+// checkDuplicatePendingCheckout prevents paying twice for the same item while an
+// earlier Paystack checkout is still pending and unexpired. If the prior
+// reference already succeeded on Paystack, it fulfills it immediately and
+// returns a 409-friendly error; if it failed/abandoned or expired, it marks it
+// failed and allows a fresh checkout.
+func checkDuplicatePendingCheckout(app core.App, ps *paystack.Client, userID, kind, planKey string) (blocked bool, msg string) {
+	ev, err := app.FindFirstRecordByFilter(
+		"billing_events",
+		"user = {:user} && kind = {:kind} && plan = {:plan} && status = 'pending'",
+		map[string]any{"user": userID, "kind": kind, "plan": planKey},
+	)
+	if err != nil || ev == nil {
+		return false, ""
+	}
+
+	ref := ev.GetString("reference")
+	created := ev.GetDateTime("created").Time()
+	if ps != nil && ref != "" {
+		if vr, verifyErr := ps.Verify(context.Background(), ref); verifyErr == nil {
+			switch vr.Status {
+			case "success":
+				if _, fulfillErr := fulfillPaystackTransaction(app, vr); fulfillErr == nil {
+					return true, "Your previous payment has already succeeded and been applied. Refresh the page to see your updated status."
+				}
+			case "failed", "abandoned":
+				ev.Set("status", "failed")
+				ev.Set("note", strings.TrimSpace(ev.GetString("note"))+" ("+vr.Status+")")
+				_ = app.Save(ev)
+				return false, ""
+			}
+		}
+	}
+
+	if !created.IsZero() && time.Since(created) >= pendingCheckoutTTL {
+		ev.Set("status", "failed")
+		ev.Set("note", strings.TrimSpace(ev.GetString("note"))+" (expired)")
+		_ = app.Save(ev)
+		return false, ""
+	}
+
+	remaining := int(time.Until(created.Add(pendingCheckoutTTL)).Minutes()) + 1
+	if remaining < 1 {
+		remaining = 1
+	}
+	return true, fmt.Sprintf("A payment for this item is already pending (%s). Complete or verify it first, or try again in ~%d min.", ref, remaining)
 }
 
 func markBillingEventPaid(app core.App, ref, note string) {

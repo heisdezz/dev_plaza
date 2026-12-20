@@ -313,6 +313,10 @@ func RegisterListingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 		}
 		amount := plans.BoostPriceNGN(payload.Days)
 		if ps != nil {
+			planKey := fmt.Sprintf("%s:%d", rec.Id, payload.Days)
+			if blocked, msg := checkDuplicatePendingCheckout(app, ps, e.Auth.Id, "boost", planKey); blocked {
+				return e.JSON(http.StatusConflict, map[string]any{"message": msg})
+			}
 			ref := "DP-BST-" + security.RandomString(12)
 			initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
 				Email:       e.Auth.Email(),
@@ -329,7 +333,7 @@ func RegisterListingRoutes(se *core.ServeEvent, app core.App, ps *paystack.Clien
 			if err != nil {
 				return e.BadRequestError("Paystack error: "+err.Error(), nil)
 			}
-			recordBillingEventWithRef(app, e.Auth.Id, "boost", "", amount, "failed", ref, fmt.Sprintf("Pending %d-day boost for %s", payload.Days, rec.GetString("title")))
+			recordBillingEventWithRef(app, e.Auth.Id, "boost", planKey, amount, "pending", ref, fmt.Sprintf("Pending %d-day boost for %s", payload.Days, rec.GetString("title")))
 			return e.JSON(http.StatusOK, map[string]any{
 				"mode":             "paystack",
 				"authorizationUrl": initRes.AuthorizationURL,

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
 import { CheckCircle2Icon, Loader2Icon, XCircleIcon } from 'lucide-react'
@@ -26,6 +26,7 @@ function BillingCallbackPage() {
   const { reference, trxref } = Route.useSearch()
   const ref = reference || trxref
   const started = useRef(false)
+  const queryClient = useQueryClient()
 
   const verify = useMutation({
     mutationFn: async (paymentRef: string) => {
@@ -37,6 +38,10 @@ function BillingCallbackPage() {
         tier?: number
       }>('/api/dev-plaza/billing/verify', { reference: paymentRef })
       await getPocketBaseClient().collection('users').authRefresh()
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['billing-events'] }),
+        queryClient.invalidateQueries({ queryKey: ['my-verification-apps'] }),
+      ])
       return data
     },
   })
@@ -90,8 +95,14 @@ function BillingCallbackPage() {
               <CheckCircle2Icon className="size-4" />
               Payment confirmed! Your account has been updated.
             </div>
-            <div className="flex gap-2">
-              <Button render={<Link to="/dashboard" />}>Go to dashboard</Button>
+            <div className="flex flex-wrap gap-2">
+              {verify.data?.kind === 'verification' ? (
+                <Button render={<Link to="/dashboard/verification" />}>
+                  View verification
+                </Button>
+              ) : (
+                <Button render={<Link to="/dashboard" />}>Go to dashboard</Button>
+              )}
               <Button variant="outline" render={<Link to="/dashboard/billing" />}>
                 View billing
               </Button>

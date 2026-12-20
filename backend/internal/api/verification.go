@@ -34,11 +34,65 @@ func RegisterVerificationRoutes(se *core.ServeEvent, app core.App, ps *paystack.
 		if payload.Tier != 1 && payload.Tier != 2 {
 			return e.BadRequestError("Select Tier 1 (Verified Developer) or Tier 2 (Verified Business).", nil)
 		}
+		if e.Auth.GetInt("verificationTier") >= payload.Tier {
+			return e.BadRequestError(fmt.Sprintf("Your account already has Tier %d verification.", payload.Tier), nil)
+		}
 		if payload.Tier == 1 && payload.WorkLink == "" {
 			return e.BadRequestError("Provide at least one public work link (GitHub, portfolio, etc.).", nil)
 		}
 		if payload.Tier == 2 && (payload.BusinessName == "" || payload.RegistrationNumber == "") {
 			return e.BadRequestError("Provide business name and registration number for Tier 2.", nil)
+		}
+
+		if existing, err := app.FindFirstRecordByFilter(
+			"verification_applications",
+			"user = {:user} && tier = {:tier} && status = 'pending'",
+			map[string]any{"user": e.Auth.Id, "tier": payload.Tier},
+		); err == nil && existing != nil {
+			if existing.GetBool("feePaid") {
+				return e.JSON(http.StatusConflict, map[string]any{
+					"message": fmt.Sprintf("You already have a Tier %d verification application under review.", payload.Tier),
+				})
+			}
+			// Reuse the existing unpaid pending application instead of creating duplicates.
+			existing.Set("workLink", payload.WorkLink)
+			existing.Set("businessName", payload.BusinessName)
+			existing.Set("registrationNumber", payload.RegistrationNumber)
+			existing.Set("documentNote", payload.DocumentNote)
+			existing.Set("notes", payload.Notes)
+			if err := app.Save(existing); err != nil {
+				return e.BadRequestError(err.Error(), nil)
+			}
+			fee := plans.VerificationFeeNGN(payload.Tier)
+			if ps != nil && fee > 0 {
+				planKey := fmt.Sprintf("tier-%d", payload.Tier)
+				if blocked, msg := checkDuplicatePendingCheckout(app, ps, e.Auth.Id, "verification", planKey); blocked {
+					return e.JSON(http.StatusConflict, map[string]any{"message": msg})
+				}
+				ref := "DP-VER-" + security.RandomString(12)
+				initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
+					Email:       e.Auth.Email(),
+					AmountNGN:   fee,
+					Reference:   ref,
+					CallbackURL: callbackURL,
+					Metadata: map[string]any{
+						"kind":          "verification",
+						"userId":        e.Auth.Id,
+						"applicationId": existing.Id,
+						"tier":          payload.Tier,
+					},
+				})
+				if err != nil {
+					return e.BadRequestError("Paystack error: "+err.Error(), nil)
+				}
+				recordBillingEventWithRef(app, e.Auth.Id, "verification", planKey, fee, "pending", ref, fmt.Sprintf("Pending Tier %d verification fee", payload.Tier))
+				return e.JSON(http.StatusOK, map[string]any{
+					"mode":             "paystack",
+					"id":               existing.Id,
+					"authorizationUrl": initRes.AuthorizationURL,
+					"reference":        initRes.Reference,
+				})
+			}
 		}
 
 		col, err := app.FindCollectionByNameOrId("verification_applications")
@@ -62,6 +116,10 @@ func RegisterVerificationRoutes(se *core.ServeEvent, app core.App, ps *paystack.
 		}
 
 		if ps != nil && fee > 0 {
+			planKey := fmt.Sprintf("tier-%d", payload.Tier)
+			if blocked, msg := checkDuplicatePendingCheckout(app, ps, e.Auth.Id, "verification", planKey); blocked {
+				return e.JSON(http.StatusConflict, map[string]any{"message": msg})
+			}
 			ref := "DP-VER-" + security.RandomString(12)
 			initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
 				Email:       e.Auth.Email(),
@@ -78,7 +136,7 @@ func RegisterVerificationRoutes(se *core.ServeEvent, app core.App, ps *paystack.
 			if err != nil {
 				return e.BadRequestError("Paystack error: "+err.Error(), nil)
 			}
-			recordBillingEventWithRef(app, e.Auth.Id, "verification", fmt.Sprintf("tier-%d", payload.Tier), fee, "failed", ref, fmt.Sprintf("Pending Tier %d verification fee", payload.Tier))
+			recordBillingEventWithRef(app, e.Auth.Id, "verification", planKey, fee, "pending", ref, fmt.Sprintf("Pending Tier %d verification fee", payload.Tier))
 			return e.JSON(http.StatusOK, map[string]any{
 				"mode":             "paystack",
 				"id":               rec.Id,
@@ -95,6 +153,58 @@ func RegisterVerificationRoutes(se *core.ServeEvent, app core.App, ps *paystack.
 			"id":      rec.Id,
 			"status":  "pending",
 			"feePaid": fee,
+		})
+	}).Bind(apis.RequireAuth("users"))
+
+	se.Router.POST("/api/dev-plaza/verification/{id}/pay", func(e *core.RequestEvent) error {
+		if ps == nil {
+			return e.BadRequestError("Paystack is not configured.", nil)
+		}
+		id := e.Request.PathValue("id")
+		rec, err := app.FindRecordById("verification_applications", id)
+		if err != nil {
+			return e.NotFoundError("Verification application not found.", nil)
+		}
+		if rec.GetString("user") != e.Auth.Id {
+			return e.ForbiddenError("You do not own this application.", nil)
+		}
+		if rec.GetString("status") != "pending" {
+			return e.BadRequestError("Only pending applications can be paid.", nil)
+		}
+		if rec.GetBool("feePaid") {
+			return e.BadRequestError("This application fee has already been paid.", nil)
+		}
+		tier := rec.GetInt("tier")
+		fee := plans.VerificationFeeNGN(tier)
+		if fee <= 0 {
+			return e.BadRequestError("No fee is due for this application.", nil)
+		}
+		planKey := fmt.Sprintf("tier-%d", tier)
+		if blocked, msg := checkDuplicatePendingCheckout(app, ps, e.Auth.Id, "verification", planKey); blocked {
+			return e.JSON(http.StatusConflict, map[string]any{"message": msg})
+		}
+		ref := "DP-VER-" + security.RandomString(12)
+		initRes, err := ps.Initialize(context.Background(), paystack.InitRequest{
+			Email:       e.Auth.Email(),
+			AmountNGN:   fee,
+			Reference:   ref,
+			CallbackURL: callbackURL,
+			Metadata: map[string]any{
+				"kind":          "verification",
+				"userId":        e.Auth.Id,
+				"applicationId": rec.Id,
+				"tier":          tier,
+			},
+		})
+		if err != nil {
+			return e.BadRequestError("Paystack error: "+err.Error(), nil)
+		}
+		recordBillingEventWithRef(app, e.Auth.Id, "verification", planKey, fee, "pending", ref, fmt.Sprintf("Pending Tier %d verification fee", tier))
+		return e.JSON(http.StatusOK, map[string]any{
+			"mode":             "paystack",
+			"id":               rec.Id,
+			"authorizationUrl": initRes.AuthorizationURL,
+			"reference":        initRes.Reference,
 		})
 	}).Bind(apis.RequireAuth("users"))
 

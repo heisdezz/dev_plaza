@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { format } from 'date-fns'
@@ -24,6 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { api } from '@/lib/api'
+import { refreshAuthRecord } from '@/lib/auth'
 import { asString } from '@/lib/listings'
 import { getPocketBaseClient } from '@/lib/pocketbase'
 import {
@@ -43,6 +45,10 @@ function BillingPage() {
   const record = useAuthStore((state) => state.record)
   const queryClient = useQueryClient()
 
+  useEffect(() => {
+    void refreshAuthRecord()
+  }, [])
+
   const plan = (asString(record?.plan) || 'free') as PlanId
   const planStatus = asString(record?.planStatus) || 'active'
   const periodEnd = asString(record?.planPeriodEnd)
@@ -54,6 +60,7 @@ function BillingPage() {
     plansQuery.data?.plans && plansQuery.data.plans.length > 0
       ? plansQuery.data.plans
       : DEFAULT_PLAN_LIST
+  const verificationFees = plansQuery.data?.verificationFees ?? {}
 
   const eventsQuery = useQuery({
     queryKey: ['billing-events', record?.id],
@@ -154,6 +161,7 @@ function BillingPage() {
           const id = spec.id
           const isCurrent = plan === id
           const locked = tier < spec.requiredTier
+          const verificationFee = verificationFees[String(spec.requiredTier)] ?? 0
           return (
             <Card key={id} className={isCurrent ? 'border-primary' : ''}>
               <CardHeader>
@@ -186,13 +194,22 @@ function BillingPage() {
               </CardContent>
               <CardFooter className="flex flex-col gap-2">
                 {locked ? (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    render={<Link to="/dashboard/verification" />}
-                  >
-                    Requires Tier {spec.requiredTier} verification
-                  </Button>
+                  <>
+                    {verificationFee > 0 && (
+                      <p className="text-center text-xs text-muted-foreground">
+                        Separate Tier {spec.requiredTier} verification fee: {formatNgn(verificationFee)} / yr
+                      </p>
+                    )}
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      render={<Link to="/dashboard/verification" />}
+                    >
+                      {verificationFee > 0
+                        ? `Verify Tier ${spec.requiredTier} (${formatNgn(verificationFee)}/yr)`
+                        : `Requires Tier ${spec.requiredTier} verification`}
+                    </Button>
+                  </>
                 ) : (
                   <Button
                     className="w-full"
@@ -268,19 +285,37 @@ function BillingPage() {
                     <TableCell className="capitalize">{asString(ev.kind)}</TableCell>
                     <TableCell className="text-xs">{asString(ev.note)}</TableCell>
                     <TableCell>
-                      <Badge
-                        size="xs"
-                        variant={
-                          ev.status === 'paid'
-                            ? 'success-light'
-                            : ev.status === 'failed'
-                              ? 'destructive-light'
-                              : 'outline'
-                        }
-                        className="capitalize"
-                      >
-                        {asString(ev.status)}
-                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          size="xs"
+                          variant={
+                            ev.status === 'paid'
+                              ? 'success-light'
+                              : ev.status === 'pending'
+                                ? 'warning-light'
+                                : ev.status === 'failed'
+                                  ? 'destructive-light'
+                                  : 'outline'
+                          }
+                          className="capitalize"
+                        >
+                          {asString(ev.status)}
+                        </Badge>
+                        {ev.status === 'pending' && asString(ev.reference) && (
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            render={
+                              <Link
+                                to="/dashboard/billing/callback"
+                                search={{ reference: asString(ev.reference) }}
+                              />
+                            }
+                          >
+                            Check payment
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatNgn(typeof ev.amount === 'number' ? ev.amount : 0)}

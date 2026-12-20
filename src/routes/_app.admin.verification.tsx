@@ -119,9 +119,13 @@ function AdminVerificationPage() {
             <Badge variant="outline" size="sm">
               Tier {row.original.tier}
             </Badge>
-            {row.original.feePaid && (
+            {row.original.feePaid ? (
               <Badge variant="success-light" size="xs" className="block w-fit">
                 Fee paid
+              </Badge>
+            ) : (
+              <Badge variant="warning-light" size="xs" className="block w-fit">
+                Unpaid
               </Badge>
             )}
           </div>

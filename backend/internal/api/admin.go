@@ -453,6 +453,40 @@ func RegisterAdminRoutes(se *core.ServeEvent, app core.App) {
 					return e.InternalServerError("Failed to update user verification tier.", err)
 				}
 			}
+			// Close out any duplicate pending applications for the same user & tier.
+			if dups, err := app.FindRecordsByFilter(
+				"verification_applications",
+				"user = {:user} && tier = {:tier} && status = 'pending' && id != {:id}",
+				"",
+				50,
+				0,
+				dbx.Params{"user": userID, "tier": tier, "id": rec.Id},
+			); err == nil {
+				for _, dup := range dups {
+					dup.Set("status", "rejected")
+					dup.Set("reviewerNote", "Superseded by approved application.")
+					dup.Set("reviewedAt", time.Now())
+					if !e.HasSuperuserAuth() {
+						dup.Set("reviewedBy", e.Auth.Id)
+					}
+					_ = app.Save(dup)
+				}
+			}
+			// Cancel any leftover pending billing checkouts for the same tier.
+			if pendingBills, err := app.FindRecordsByFilter(
+				"billing_events",
+				"user = {:user} && kind = 'verification' && plan = {:plan} && status = 'pending'",
+				"",
+				50,
+				0,
+				dbx.Params{"user": userID, "plan": fmt.Sprintf("tier-%d", tier)},
+			); err == nil {
+				for _, pb := range pendingBills {
+					pb.Set("status", "canceled")
+					pb.Set("note", strings.TrimSpace(pb.GetString("note"))+" (superseded — approved)")
+					_ = app.Save(pb)
+				}
+			}
 			createNotification(app, userID, "verification", fmt.Sprintf("Tier %d approved", tier), "Your verification badge is now live and valid for 12 months.", "/dashboard/verification")
 		} else {
 			createNotification(app, userID, "verification", fmt.Sprintf("Tier %d rejected", tier), payload.Note, "/dashboard/verification")
