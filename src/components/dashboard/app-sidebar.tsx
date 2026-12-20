@@ -1,4 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
+import { BrandMark } from '@/components/brand/brand-mark'
 import {
   BellIcon,
   CreditCardIcon,
@@ -80,8 +81,8 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-                DP
+              <div className="flex aspect-square size-8 items-center justify-center">
+                <BrandMark className="size-7" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">{appConfig.name}</span>

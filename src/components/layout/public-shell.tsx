@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { BrandMark } from '@/components/brand/brand-mark'
 import { appConfig } from '@/config/app'
 import { isAdminRecord } from '@/lib/admin'
 import { useAuthStore } from '@/stores/auth-store'
@@ -14,9 +15,7 @@ export function PublicNavbar() {
       <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
-              DP
-            </span>
+            <BrandMark className="size-6" />
             <span>{appConfig.name}</span>
           </Link>
           <nav className="hidden items-center gap-5 text-sm text-muted-foreground sm:flex">

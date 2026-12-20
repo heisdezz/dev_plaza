@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Dev Plaza</title><g transform="translate(-14.98 -14.98) scale(1.117)">
+  
+  <style>
+    .dp-main { fill: #111113; }
+    .dp-accent { fill: #059669; }
+    @media (prefers-color-scheme: dark) {
+      .dp-main { fill: #F4F4F5; }
+      .dp-accent { fill: #10B981; }
+    }
+  </style>
+  <path class="dp-main" d="M36 18H111V66L66 111H18V36A18 18 0 0 1 36 18Z M238 145V220A18 18 0 0 1 220 238H145V190L190 145Z M18 145H66L111 190V238H36A18 18 0 0 1 18 220Z"/>
+  <path class="dp-accent" d="M145 18H220A18 18 0 0 1 238 36V111H190L145 66Z"/>
+</g></svg>

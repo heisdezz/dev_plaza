@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Dev Plaza logo (on dark)">
+  <title>Dev Plaza</title>
+  <path fill="#FFFFFF" d="M42 26H113V65L65 113H26V42A16 16 0 0 1 42 26Z M230 143V214A16 16 0 0 1 214 230H143V191L191 143Z M26 143H65L113 191V230H42A16 16 0 0 1 26 214Z"/>
+  <path fill="#10B981" d="M143 26H214A16 16 0 0 1 230 42V113H191L143 65Z"/>
+</svg>
