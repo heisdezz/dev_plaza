@@ -73,8 +73,9 @@ func main() {
 		Automigrate: isGoRun,
 	})
 
-	// Automated listing checks, entitlement enforcement, and expiry rules.
+	// Automated listing checks, entitlement enforcement, expiry rules, and field-level security.
 	api.RegisterListingHooks(app)
+	api.RegisterSecurityHooks(app)
 
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		// Seed PocketBase app metadata and SMTP config from app.config.json / env.
